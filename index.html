@@ -102,6 +102,22 @@ html{transition:background-color .4s}
 .season-opt .sw{width:44px;height:14px;border-radius:99px}
 .season-opt .em{font-size:1.5rem}
 
+
+/* Décorations animées des saisons */
+#season-effects{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;isolation:isolate}
+#season-effects .season-scene{position:absolute;right:18px;bottom:14px;font-size:clamp(2.6rem,6vw,4.6rem);line-height:1;filter:drop-shadow(0 5px 8px rgba(0,0,0,.12));opacity:.82;animation:season-bob 4s ease-in-out infinite}
+#season-effects .season-scene small{display:block;font:600 .68rem 'IBM Plex Sans',sans-serif;text-align:center;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:.18rem .55rem;margin-top:.25rem;opacity:.9}
+#season-effects .season-particle{position:absolute;top:-9vh;left:var(--x);font-size:var(--size);opacity:var(--opacity,.72);animation:season-fall var(--duration) linear var(--delay) infinite;will-change:transform}
+#season-effects[data-season="hiver"] .season-particle{color:#8acdf5;text-shadow:0 1px 5px rgba(80,160,220,.25)}
+#season-effects[data-season="automne"] .season-particle{filter:drop-shadow(0 2px 2px rgba(120,60,10,.12))}
+#season-effects[data-season="printemps"] .season-particle{filter:drop-shadow(0 2px 3px rgba(220,90,150,.15))}
+#season-effects[data-season="ete"] .season-particle{filter:drop-shadow(0 2px 3px rgba(220,130,20,.16))}
+@keyframes season-fall{0%{transform:translate3d(0,-10vh,0) rotate(0deg)}50%{transform:translate3d(35px,52vh,0) rotate(180deg)}100%{transform:translate3d(-25px,112vh,0) rotate(360deg)}}
+@keyframes season-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+@media(max-width:600px){#season-effects .season-scene{right:8px;bottom:8px;font-size:2.5rem}#season-effects .season-scene small{font-size:.58rem}}
+@media(prefers-reduced-motion:reduce){#season-effects .season-particle,#season-effects .season-scene{animation:none!important}.season-particle{display:none}}
+@media print{#season-effects{display:none}}
+
 </style>
 </head>
 <body>
@@ -164,8 +180,26 @@ const SEASONS={printemps:{n:'Printemps',e:'🌸',sw:'linear-gradient(90deg,#2e8b
 // Saisons astronomiques (hémisphère nord) : printemps 20 mars, été 21 juin, automne 22 sept., hiver 21 déc.
 function seasonOf(d=new Date()){const v=(d.getMonth()+1)*100+d.getDate();return v>=1221||v<320?'hiver':v<621?'printemps':v<922?'ete':'automne'}
 let SEASON_PREF='auto';try{SEASON_PREF=localStorage.getItem('cs-saison')||'auto'}catch(e){}
+function renderSeasonEffects(k){
+ let layer=document.getElementById('season-effects');
+ if(!layer){layer=document.createElement('div');layer.id='season-effects';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer)}
+ const scenes={
+  hiver:{scene:'🎄',label:'Ambiance hivernale',particles:['❄','❅','❆','✧']},
+  automne:{scene:'🎃',label:'Ambiance automnale',particles:['🍂','🍁','🍃']},
+  ete:{scene:'🏖️',label:'Ambiance estivale',particles:['☀️','✦','🌼']},
+  printemps:{scene:'🌸🌳',label:'Cerisier en fleurs',particles:['🌸','🌷','✿','❀']}
+ };
+ const cfg=scenes[k];layer.dataset.season=k;
+ const particles=Array.from({length: k==='ete'?9:16},(_,i)=>{
+  const symbol=cfg.particles[i%cfg.particles.length];
+  const x=(i*37+7)%100, duration=11+(i%7)*2.1, delay=-(i%11)*1.7, size=k==='hiver'?(12+(i%4)*5):(15+(i%4)*4);
+  return `<span class="season-particle" style="--x:${x}%;--duration:${duration}s;--delay:${delay}s;--size:${size}px;--opacity:${.35+(i%5)*.11}">${symbol}</span>`;
+ }).join('');
+ layer.innerHTML=particles+`<div class="season-scene">${cfg.scene}<small>${cfg.label}</small></div>`;
+}
 function applySeason(){const k=SEASONS[SEASON_PREF]?SEASON_PREF:seasonOf();document.documentElement.dataset.season=k;
- const h=document.querySelector('.auth-hero');if(h)h.dataset.deco=SEASONS[k].e}
+ const h=document.querySelector('.auth-hero');if(h)h.dataset.deco=SEASONS[k].e;
+ renderSeasonEffects(k)}
 function setSeason(v){SEASON_PREF=v;try{v==='auto'?localStorage.removeItem('cs-saison'):localStorage.setItem('cs-saison',v)}catch(e){}applySeason()}
 applySeason();
 
