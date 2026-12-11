@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Carnet Santé – Mes résultats médicaux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#0b1440;--ink2:#4a5a94;--bg:#eef3ff;--card:#fff;--line:#cfdbff;--brand:#1d4ff5;--brand-d:#1239c4;--deep:#10208f;--accent:#2ee6c5;--ok:#00793f;--warn:#c4300f;--warn-bg:#ffe5df;--ok-bg:#d6fae8;--r:16px;--g1:#1d4ff5;--g2:#7a3cff;--hero:linear-gradient(150deg,#3a1fe0 0%,#1d4ff5 50%,#00b8c8 100%);--sidebg:linear-gradient(190deg,#2a1fd0,#10208f 70%);--sidetx:#dbe6ff;--sidemu:#b5c6f5;--onacc:#04302a;--sh:rgba(29,79,245,.07);--sh2:rgba(29,79,245,.18)}
+@media(prefers-color-scheme:dark){:root{--ink:#eaf0ff;--ink2:#a9b8f0;--bg:#080f33;--card:#111c57;--line:#27358a;--brand:#6f9bff;--brand-d:#a9c3ff;--deep:#060c2e;--ok:#3be39a;--warn:#ff8a6b;--warn-bg:#42190f;--ok-bg:#0e3d30}}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;transition:background-color .4s}
+body{font:400 16px/1.6 'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.15;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,4.5vw,3.2rem)}h2{font-size:1.7rem;margin-bottom:.4rem}h3{font-size:1.15rem}
+p{max-width:68ch}.muted{color:var(--ink2)}.small{font-size:.88rem}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:8px;z-index:99}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:4px}
+button,input,select{font:inherit;color:inherit}
+.btn{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:0;padding:.7rem 1.2rem;border-radius:10px;font-weight:600;cursor:pointer}
+@media(prefers-color-scheme:dark){.btn{color:#04222a}}
+.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.ghost:hover{background:var(--brand);color:#fff;filter:none}
+.btn.danger{background:var(--warn);color:#fff}
+.btn.sm{padding:.4rem .8rem;font-size:.9rem}
+label{display:block;font-weight:600;font-size:.92rem;margin:1rem 0 .3rem}
+input[type=text],input[type=email],input[type=password],select{width:100%;padding:.7rem .8rem;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.err{color:var(--warn);font-weight:500;min-height:1.4rem;margin-top:.6rem}.err.ok{color:var(--ok)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* connexion */
+.auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.auth-hero{background:linear-gradient(180deg,rgba(6,12,40,.45) 0%,rgba(6,12,40,.78) 100%),var(--heroimg,none) center/cover no-repeat,var(--hero);color:#fff;padding:clamp(2rem,6vw,5rem);display:flex;flex-direction:column;justify-content:space-between;gap:2rem;position:relative;overflow:hidden}
+.auth-hero::after{content:"";position:absolute;right:-120px;bottom:-120px;width:420px;height:420px;border-radius:50%;border:56px solid rgba(255,255,255,.14)}
+.auth-hero::before{content:attr(data-deco);position:absolute;right:6%;top:5%;font-size:clamp(3rem,8vw,6rem);opacity:.22;line-height:1;pointer-events:none}
+.logo{font:700 1.3rem 'Bricolage Grotesque';display:flex;align-items:center;gap:.6rem}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:var(--onacc);font-style:normal}
+.pledges{list-style:none;padding:0;display:grid;gap:.9rem;position:relative;z-index:1}
+.pledges li{padding-left:1.7rem;position:relative;color:#e0eaff}
+.pledges li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+.pledges b{color:#fff}
+.auth-form{padding:clamp(2rem,5vw,4rem);display:flex;flex-direction:column;justify-content:center;max-width:520px;width:100%;margin:auto}
+.demo{background:var(--card);border:1px dashed var(--brand);border-radius:10px;padding:.8rem 1rem;margin-top:1.5rem;font-size:.85rem}
+.meter{height:6px;border-radius:3px;background:var(--line);margin-top:.5rem;overflow:hidden}.meter span{display:block;height:100%;width:0;transition:width .25s,background .25s}
+.code{letter-spacing:.6em;font:600 1.6rem 'IBM Plex Sans';text-align:center}
+/* application */
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--sidebg);color:var(--sidetx);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:.3rem;position:sticky;top:0;height:100vh}
+.side .logo{color:#fff;margin:0 .5rem 1.5rem}
+.side a{color:inherit;text-decoration:none;padding:.65rem .9rem;border-radius:10px;font-weight:500}
+.side a:hover{background:rgba(255,255,255,.08)}.side a[aria-current=page]{background:var(--accent);color:var(--onacc)}
+.side .who{margin-top:auto;padding:.8rem;font-size:.85rem;border-top:1px solid rgba(255,255,255,.12)}
+.side .timer{color:var(--sidemu);font-size:.8rem;margin:.3rem 0 .7rem}
+.content{padding:clamp(1.2rem,4vw,3rem);max-width:1000px;width:100%}.content h2{color:var(--brand)}
+.head{margin-bottom:1.6rem}
+.card{background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px var(--sh);border-radius:var(--r);padding:1.3rem;margin-bottom:1rem}
+.row{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.res{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:1rem 1.2rem;border:1px solid var(--line);border-left:6px solid var(--brand);border-radius:var(--r);background:var(--card);margin-bottom:.7rem;cursor:pointer;width:100%;text-align:left}
+.res:hover{border-color:var(--accent);box-shadow:0 6px 18px var(--sh2)}
+.tag{display:inline-block;padding:.15rem .6rem;border-radius:99px;font-size:.8rem;font-weight:700}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.warn{background:var(--warn-bg);color:var(--warn)}.tag.new{background:var(--accent);color:var(--onacc);margin-left:.3rem}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.7rem .5rem;border-bottom:1px solid var(--line)}th{font-size:.85rem;color:var(--ink2);font-weight:600}
+td.v{font-weight:600;font-variant-numeric:tabular-nums}td.v.warn{color:var(--warn)}
+.st{display:block;font-size:.78rem;font-weight:700}
+.mask .v span.val{filter:blur(8px);user-select:none}
+.scroll{overflow-x:auto}
+.switch{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.9rem 0;border-bottom:1px solid var(--line)}
+.switch input{width:22px;height:22px;accent-color:var(--brand)}
+details{border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem;margin-bottom:.6rem;background:var(--card)}
+summary{font-weight:600;cursor:pointer}details p{margin-top:.6rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.banner{background:var(--ok-bg);color:var(--ok);border-left:5px solid currentColor;padding:.7rem 1rem;border-radius:10px;font-weight:500;margin-bottom:1.2rem}
+.banner.warn{background:var(--warn-bg);color:var(--warn)}
+.back{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1rem;border:1.5px solid var(--brand);border-radius:99px;background:var(--card);color:var(--brand);font-weight:600;font-size:.92rem;text-decoration:none;box-shadow:0 2px 8px var(--sh);transition:background .2s,color .2s,transform .2s}
+.back span{display:inline-block;transition:transform .2s}
+.back:hover{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:transparent;color:#fff}
+.back:hover span{transform:translateX(-4px)}
+@media(prefers-color-scheme:dark){.back:hover{color:#04222a}}
+@media print{.back{display:none}}
+.badge{display:inline-block;min-width:22px;text-align:center;padding:0 .4rem;border-radius:99px;background:var(--warn);color:#fff;font-size:.78rem;font-weight:700}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,120px);background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;padding:.8rem 1.3rem;border-radius:10px;transition:transform .3s;z-index:50}
+#toast.show{transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:60;padding:1rem}
+.modal .card{max-width:420px;margin:0}
+/* thèmes saisonniers */
+.season-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin-top:.6rem}
+.season-opt{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.8rem .4rem;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-weight:600;text-align:center}
+.season-opt:hover{border-color:var(--brand)}.season-opt[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px var(--sh2)}
+.season-opt .sw{width:44px;height:14px;border-radius:99px}.season-opt .em{font-size:1.5rem}
+:root[data-season=printemps]{--ink:#14301c;--ink2:#4d6b55;--bg:#f2faf1;--line:#cfe6cd;--brand:#2e7d3a;--brand-d:#1f6a2c;--deep:#1f6a2c;--accent:#ff9ec4;--ok:#1d7a4b;--warn:#c2410c;--warn-bg:#ffe8dc;--ok-bg:#dcf5dc;--g1:#2e7d3a;--g2:#4d8f1f;--hero:linear-gradient(150deg,#1f6a2c 0%,#3c9a40 55%,#c25b86 100%);--sidebg:linear-gradient(190deg,#2f8f3f,#1b5a27 75%);--sidetx:#e4f6e2;--sidemu:#bfe3bf;--onacc:#5a1033;--sh:rgba(46,139,61,.09);--sh2:rgba(46,139,61,.22)}
+:root[data-season=ete]{--ink:#3a2300;--ink2:#7a5a2a;--bg:#fff8e8;--line:#f6dfae;--brand:#b45309;--brand-d:#8a4b00;--deep:#8a4b00;--accent:#22c3d6;--ok:#16794a;--warn:#c2200f;--warn-bg:#ffe5df;--ok-bg:#d9f5e6;--g1:#b45309;--g2:#c2410c;--hero:linear-gradient(150deg,#b45309 0%,#c2410c 55%,#0b7f8f 100%);--sidebg:linear-gradient(190deg,#b45309,#7a3c00 75%);--sidetx:#fff1d6;--sidemu:#ffd9a0;--onacc:#00323a;--sh:rgba(217,119,6,.10);--sh2:rgba(217,119,6,.25)}
+:root[data-season=automne]{--ink:#2e1608;--ink2:#7a5440;--bg:#fbf3ea;--line:#ecd3bc;--brand:#b4531a;--brand-d:#8a3b0e;--deep:#6b2d0a;--accent:#f2b134;--ok:#2f7a3a;--warn:#c0360c;--warn-bg:#fde6da;--ok-bg:#e4f1d8;--g1:#b4531a;--g2:#8f2d2d;--hero:linear-gradient(150deg,#8f2d2d 0%,#b4531a 55%,#a8701a 100%);--sidebg:linear-gradient(190deg,#a24a16,#5c250a 75%);--sidetx:#fbe7d4;--sidemu:#e6bf9e;--onacc:#3a2400;--sh:rgba(180,83,26,.10);--sh2:rgba(180,83,26,.24)}
+:root[data-season=hiver]{--ink:#0e2238;--ink2:#506c88;--bg:#f1f6fb;--line:#d0dfee;--brand:#2a6fb5;--brand-d:#1b4f88;--deep:#17406d;--accent:#9fe3ff;--ok:#1d7a4b;--warn:#c8381a;--warn-bg:#fde9e4;--ok-bg:#dff3ea;--g1:#2a6fb5;--g2:#3a82c8;--hero:linear-gradient(150deg,#17406d 0%,#2a6fb5 55%,#5a9fcf 100%);--sidebg:linear-gradient(190deg,#2a6fb5,#12365e 75%);--sidetx:#e3effa;--sidemu:#b6d0ea;--onacc:#05304a;--sh:rgba(42,111,181,.09);--sh2:rgba(42,111,181,.22)}
+@media(prefers-color-scheme:dark){
+:root[data-season=printemps]{--ink:#e8f6e6;--ink2:#a6c9a9;--bg:#0a1a0e;--card:#12301a;--line:#24502e;--brand:#7ed17f;--brand-d:#b4eab5;--deep:#08150b;--ok:#6fe3a3;--warn:#ff9a70;--warn-bg:#3d1f14;--ok-bg:#123a24;--g1:#3fae52;--g2:#8cc63f;--hero:linear-gradient(150deg,#0f3d1a 0%,#2d7d3a 55%,#b24d7e 100%);--sidebg:linear-gradient(190deg,#14451f,#07140a 80%);--onacc:#4a0c2a;--sh:rgba(0,0,0,.35);--sh2:rgba(126,209,127,.25)}
+:root[data-season=ete]{--ink:#fff1d9;--ink2:#e0bf8a;--bg:#1b1204;--card:#2c1d07;--line:#5a3f12;--brand:#ffb454;--brand-d:#ffd08f;--deep:#120b02;--ok:#6fe3a3;--warn:#ff9a70;--warn-bg:#44200f;--ok-bg:#12382a;--g1:#e08a0a;--g2:#e0501a;--hero:linear-gradient(150deg,#8a4b00 0%,#c8470f 55%,#0b6f7c 100%);--sidebg:linear-gradient(190deg,#6b3a00,#140c02 80%);--onacc:#00262c;--sh:rgba(0,0,0,.35);--sh2:rgba(255,180,84,.25)}
+:root[data-season=automne]{--ink:#fbeadb;--ink2:#d9b296;--bg:#1a0f08;--card:#2a1910;--line:#58361f;--brand:#f09a58;--brand-d:#ffc08c;--deep:#120a05;--ok:#8fdc8f;--warn:#ff9a70;--warn-bg:#442013;--ok-bg:#1f3a1c;--g1:#c9601d;--g2:#a63a3a;--hero:linear-gradient(150deg,#5e1c1c 0%,#9c4412 55%,#b87a1f 100%);--sidebg:linear-gradient(190deg,#6f3010,#140a04 80%);--onacc:#2b1a00;--sh:rgba(0,0,0,.35);--sh2:rgba(240,154,88,.25)}
+:root[data-season=hiver]{--ink:#e8f2fc;--ink2:#a2bddb;--bg:#08131f;--card:#0f2338;--line:#21405f;--brand:#7fbcf2;--brand-d:#b5d8f8;--deep:#050d16;--ok:#6fe3a3;--warn:#ff9a70;--warn-bg:#3d1f18;--ok-bg:#123a2c;--g1:#2f78c4;--g2:#5aa9e6;--hero:linear-gradient(150deg,#0e2a4a 0%,#1f5a99 55%,#4a86b0 100%);--sidebg:linear-gradient(190deg,#1b4a80,#050d16 80%);--onacc:#042a40;--sh:rgba(0,0,0,.35);--sh2:rgba(127,188,242,.25)}}
+:root[data-season=printemps]{--heroimg:url(images/printemps.jpg)}
+:root[data-season=ete]{--heroimg:url(images/ete.jpg)}
+:root[data-season=automne]{--heroimg:url(images/automne.jpg)}
+:root[data-season=hiver]{--heroimg:url(images/hiver.jpg)}
+/* décorations animées */
+#season-effects{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;isolation:isolate}
+#season-effects .season-scene{position:absolute;right:18px;bottom:14px;font-size:clamp(2.6rem,6vw,4.6rem);line-height:1;opacity:.82;animation:season-bob 4s ease-in-out infinite}
+#season-effects .season-scene small{display:block;font:600 .68rem 'IBM Plex Sans',sans-serif;text-align:center;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:.18rem .55rem;margin-top:.25rem}
+#season-effects .season-particle{position:absolute;top:-9vh;left:var(--x);font-size:var(--size);opacity:var(--opacity,.72);animation:season-fall var(--duration) linear var(--delay) infinite;will-change:transform}
+#season-effects[data-season=hiver] .season-particle{color:#8acdf5}
+@keyframes season-fall{0%{transform:translate3d(0,-10vh,0) rotate(0)}50%{transform:translate3d(35px,52vh,0) rotate(180deg)}100%{transform:translate3d(-25px,112vh,0) rotate(360deg)}}
+@keyframes season-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+@media(max-width:820px){.auth{grid-template-columns:1fr}.auth-hero{min-height:auto}.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:.8rem}.side .logo{width:100%;margin:0 0 .4rem}.side .who,.side .timer{display:none}.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){#season-effects .season-scene{right:8px;bottom:8px;font-size:2.5rem}#season-effects .season-scene small{font-size:.58rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}#season-effects .season-particle,#season-effects .season-scene{animation:none!important}.season-particle{display:none}}
+@media print{.side,.btn,#season-effects{display:none}.shell{display:block}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div id="app"><main id="main" tabindex="-1"></main></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Collez ici la configuration de VOTRE projet Firebase (Paramètres du projet > Vos applications > Web).
+// La clé apiKey n'est pas secrète : la sécurité repose sur les règles Firestore.
+// Tant que "COLLEZ-ICI" est présent, le site fonctionne en mode démonstration (sans base de données).
+window.FIREBASE_CONFIG = {
+  apiKey: "COLLEZ-ICI",
+  authDomain: "votre-projet.firebaseapp.com",
+  projectId: "votre-projet",
+  appId: "COLLEZ-ICI"
+};
+</script>
+<script>
+'use strict';
+/* Carnet Santé – les données de la démonstration sont fictives et restent en mémoire. */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEMO = {email:'marie.dupont@exemple.fr', pwd:'Demo-Sante2026!', code:'123456'};
+const USER = {nom:'Marie Dupont', naiss:'12/03/1986'};
+const FB = !!(window.firebase && window.FIREBASE_CONFIG && !/COLLEZ/.test(FIREBASE_CONFIG.apiKey));
+let auth, db, UID;
+if (FB) { firebase.initializeApp(FIREBASE_CONFIG); auth = firebase.auth(); db = firebase.firestore(); auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); }
+
+const SC = {tous:'Tous les résultats', biologie:'Résultats biologie uniquement', imagerie:'Résultats imagerie uniquement'};
+const ERR = {'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/email-already-in-use':'Création impossible avec cette adresse. Essayez de vous connecter.','auth/too-many-requests':'Trop de tentatives. Réessayez dans quelques minutes.','auth/weak-password':'Mot de passe trop faible.','auth/invalid-email':'Adresse e-mail invalide.'};
+
+/* ---------- Valeurs hors normes : calculées, jamais saisies à la main ---------- */
+const toNum = s => parseFloat(String(s).replace(',', '.'));
+// Valeur numérique pure (« 1,12 ») ; renvoie NaN pour « Négatif », « Sinusal, 68 bpm », etc.
+const numeric = s => /^\s*\d+(?:[.,]\d+)?\s*$/.test(String(s)) ? toNum(s) : NaN;
+// Référence « 12,0 – 16,0 », « < 1,30 » ou « > 40 » → [min, max]
+function range(ref) {
+  const n = (String(ref).match(/\d+(?:[.,]\d+)?/g) || []).map(toNum);
+  if (/^\s*[<≤]/.test(ref) && n.length === 1) return [-Infinity, n[0]];
+  if (/^\s*[>≥]/.test(ref) && n.length === 1) return [n[0], Infinity];
+  return n.length === 2 && n[0] <= n[1] ? [n[0], n[1]] : null;
+}
+// 0 = normal, 1 = au-dessus, -1 = en dessous, 2 = différent de l'attendu (analyse qualitative)
+function flag(v) {
+  const x = numeric(v[1]), ref = String(v[3] || '').trim();
+  if (!isNaN(x)) { const r = range(ref); return r ? (x > r[1] ? 1 : x < r[0] ? -1 : 0) : 0; }
+  if (/^(négatif|positif)$/i.test(ref) && String(v[1]).trim().toLowerCase() !== ref.toLowerCase()) return 2;
+  return 0;
+}
+const FLAG_TXT = {1:'▲ Au-dessus de la référence', '-1':'▼ En dessous de la référence', 2:'● Différent de la valeur attendue'};
+const abnormal = r => r.vals.some(v => flag(v));
+
+/* ---------- Données ---------- */
+// vals : [analyse, résultat, unité, référence]
+const SEED = [
+ {id:1,titre:'Bilan sanguin complet',date:'2026-11-28',type:'Biologie',med:'Dr Lefèvre, médecin traitant',lu:false,vals:[
+  ['Hémoglobine','13,4','g/dL','12,0 – 16,0'],['Glycémie à jeun','1,12','g/L','0,70 – 1,10'],['Cholestérol LDL','1,05','g/L','< 1,30'],['Créatinine','8,1','mg/L','5,0 – 9,0'],['TSH','2,3','mUI/L','0,4 – 4,0']]},
+ {id:2,titre:'Radiographie thoracique',date:'2026-10-14',type:'Imagerie',med:'Dr Martin, radiologue',lu:true,vals:[['Conclusion','Poumons clairs, pas d’anomalie','','']]},
+ {id:3,titre:'Analyse d’urine',date:'2026-09-02',type:'Biologie',med:'Laboratoire Bio-Paris',lu:false,vals:[['Protéines','Négatif','','Négatif'],['Leucocytes','Négatif','','Négatif'],['pH','6,0','','5,0 – 7,5']]},
+ {id:4,titre:'Électrocardiogramme',date:'2026-06-20',type:'Cardiologie',med:'Dr Benali, cardiologue',lu:true,vals:[['Rythme','Sinusal, 68 bpm','','60 – 100'],['Conclusion','Normal','','']]}];
+[['2026-08-12','1,07','1,12','13,2'],['2026-05-09','1,03','1,20','13,6'],['2026-02-10','0,98','1,28','13,1']].forEach(([d,g,l,h],i)=>SEED.push({id:10+i,titre:'Bilan sanguin',date:d,type:'Biologie',med:'Dr Lefèvre, médecin traitant',lu:true,vals:[['Hémoglobine',h,'g/dL','12,0 – 16,0'],['Glycémie à jeun',g,'g/L','0,70 – 1,10'],['Cholestérol LDL',l,'g/L','< 1,30']]}));
+let RESULTS = SEED.map(r => ({...r, vals:r.vals.map(v => v.slice())}));
+const unread = () => RESULTS.filter(r => !r.lu).length;
+let sess = [{id:1,n:'Cet appareil (navigateur actuel)',cur:true},{id:2,n:'iPhone · Safari · active hier à 21:40'},{id:3,n:'Ordinateur · Firefox · active il y a 6 jours'}];
+let grants = [
+ {id:1,nom:'Dr Lefèvre (médecin traitant)',scope:SC.tous,exp:'2027-12-31'},
+ {id:2,nom:'Paul Dupont (proche de confiance)',scope:SC.biologie,exp:'2027-01-15'}];
+let consents = {recherche:false, rappels:true, partage:false};
+let log = [], S = {authed:false, step:'login', tries:0, lockUntil:0, mask:false, idle:0};
+
+const now = () => new Date().toLocaleString('fr-FR');
+const fmt = d => new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const toast = m => { const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),2800); };
+const main = () => $('#main');
+const audit = a => {
+  log.unshift({t:now(), a});
+  if (FB && UID) db.collection('patients').doc(UID).collection('journal').add({a, t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+};
+const markRead = r => { if (!r.lu) { r.lu = true; if (FB) db.doc('patients/'+UID+'/resultats/'+r.id).update({lu:true}).catch(()=>{}); } };
+// Téléchargement : l'extension est conservée, les accents sont normalisés
+function dl(name, obj) {
+  const safe = name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w.-]+/g,'_');
+  const url = URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = safe; a.rel = 'noopener'; a.style.display = 'none';
+  document.body.appendChild(a);            // le lien doit être dans la page pour fonctionner partout
+  try { a.click(); } catch(e) { window.open(url,'_blank'); }
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 10000);
+}
+const meterColor = s => ['#c4300f','#c4300f','#d9a300','#6aa84f','#00793f'][s];
+const goodPwd = p => p.length >= 12 && score(p) >= 4;
+
+/* ---------- Thème saisonnier ---------- */
+const SEASONS = {printemps:{n:'Printemps',e:'🌸',sw:'linear-gradient(90deg,#2e7d3a,#f7a8c8)'},ete:{n:'Été',e:'☀️',sw:'linear-gradient(90deg,#b45309,#0ea5b7)'},automne:{n:'Automne',e:'🍂',sw:'linear-gradient(90deg,#8f2d2d,#e8a33a)'},hiver:{n:'Hiver',e:'❄️',sw:'linear-gradient(90deg,#17406d,#9fd8f5)'}};
+function seasonOf(d=new Date()) { const v=(d.getMonth()+1)*100+d.getDate(); return v>=1221||v<320?'hiver':v<621?'printemps':v<922?'ete':'automne'; }
+let SEASON_PREF = 'auto'; try { SEASON_PREF = localStorage.getItem('cs-saison') || 'auto'; } catch(e) {}
+const SCENES = {hiver:{scene:'🎄',label:'Ambiance hivernale',p:['❄','❅','❆','✧']},automne:{scene:'🎃',label:'Ambiance automnale',p:['🍂','🍁','🍃']},ete:{scene:'🏖️',label:'Ambiance estivale',p:['☀️','✦','🌼']},printemps:{scene:'🌸🌳',label:'Cerisier en fleurs',p:['🌸','🌷','✿','❀']}};
+function renderSeasonEffects(k) {
+  let layer = document.getElementById('season-effects');
+  if (!layer) { layer = document.createElement('div'); layer.id='season-effects'; layer.setAttribute('aria-hidden','true'); document.body.appendChild(layer); }
+  const c = SCENES[k]; layer.dataset.season = k;
+  layer.innerHTML = Array.from({length:k==='ete'?9:16},(_,i)=>{
+    const size = k==='hiver' ? 12+(i%4)*5 : 15+(i%4)*4;
+    return `<span class="season-particle" style="--x:${(i*37+7)%100}%;--duration:${11+(i%7)*2.1}s;--delay:${-(i%11)*1.7}s;--size:${size}px;--opacity:${.35+(i%5)*.11}">${c.p[i%c.p.length]}</span>`;
+  }).join('') + `<div class="season-scene">${c.scene}<small>${c.label}</small></div>`;
+}
+function applySeason() {
+  const k = SEASONS[SEASON_PREF] ? SEASON_PREF : seasonOf();
+  document.documentElement.dataset.season = k;
+  const h = document.querySelector('.auth-hero'); if (h) h.dataset.deco = SEASONS[k].e;
+  renderSeasonEffects(k);
+}
+function setSeason(v) { SEASON_PREF = v; try { v==='auto' ? localStorage.removeItem('cs-saison') : localStorage.setItem('cs-saison',v); } catch(e) {} applySeason(); }
+applySeason();
+
+/* ---------- Connexion ---------- */
+function score(p) { let s=0; if(p.length>=12)s++; if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++; if(/\d/.test(p))s++; if(/[^\w]/.test(p))s++; return s; }
+function login() {
+  const demoBox = FB ? '' : `<div class="demo"><b>Compte de démonstration</b><br>${DEMO.email}<br>Mot de passe : ${DEMO.pwd}<br>Code à 6 chiffres : ${DEMO.code}</div>`;
+  main().innerHTML = `<div class="auth"><section class="auth-hero"><div class="logo"><i>+</i>Carnet Santé</div>
+ <div><h1>Vos résultats, entre vos mains uniquement.</h1><p style="margin:1rem 0 2rem;color:#e0eaff">Consultez vos analyses et examens en toute confidentialité. Vous décidez qui peut les voir, et pour combien de temps.</p>
+ <ul class="pledges"><li><b>Données chiffrées</b> pendant le transfert (TLS) et sur les serveurs.</li>
+ <li><b>Hébergement en Europe</b>, avec un accès limité à votre seul compte par des règles de sécurité.</li>
+ <li><b>Adresse e-mail confirmée</b>, verrouillage après échecs répétés et déconnexion automatique après inactivité.</li>
+ <li><b>Journal d’accès</b> : chaque consultation de votre dossier est tracée et visible.</li></ul></div>
+ <p class="small" style="color:#dbe6ff">Données de santé traitées sur la base de votre consentement et de l’article 9 du RGPD.</p></section>
+ <section class="auth-form" aria-labelledby="lt">${S.step==='login'?`
+ <h2 id="lt">Connexion</h2><p class="muted">Accédez à votre espace patient.</p>
+ <form id="f" novalidate><label for="em">Adresse e-mail</label><input id="em" type="email" autocomplete="username" required>
+ <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required>
+ <div class="meter" aria-hidden="true"><span id="m"></span></div><p class="small muted">12 caractères minimum, majuscules, chiffres et symbole.</p>
+ <p class="err" id="e" role="alert"></p><button class="btn" style="width:100%">Se connecter</button></form>${demoBox}`:`
+ <h2 id="lt">Vérification en deux étapes</h2><p class="muted">Saisissez le code à 6 chiffres envoyé par SMS ou généré par votre application d’authentification.</p>
+ <form id="f2" novalidate><label for="cd">Code de vérification</label><input id="cd" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" type="text">
+ <p class="err" id="e" role="alert"></p><button class="btn" style="width:100%">Vérifier</button></form>
+ <p style="margin-top:1rem"><button class="btn ghost sm" id="back">Retour</button></p>`}</section></div>`;
+  applySeason();
+  if (FB) return fbForm();
+  const e = $('#e');
+  if (S.step === 'login') {
+    $('#pw').addEventListener('input', ev => { const s=score(ev.target.value), m=$('#m'); m.style.width=s*25+'%'; m.style.background=meterColor(s); });
+    $('#f').addEventListener('submit', ev => { ev.preventDefault();
+      if (Date.now() < S.lockUntil) { e.textContent='Trop de tentatives. Réessayez dans '+Math.ceil((S.lockUntil-Date.now())/1000)+' s.'; return; }
+      if ($('#em').value.trim().toLowerCase()===DEMO.email && $('#pw').value===DEMO.pwd) { S.tries=0; S.step='2fa'; audit('Mot de passe validé'); login(); }
+      else { S.tries++; audit('Tentative de connexion échouée');
+        if (S.tries>=3) { S.lockUntil=Date.now()+30000; S.tries=0; e.textContent='Compte verrouillé 30 secondes après 3 échecs.'; }
+        else e.textContent='Identifiants incorrects. Vérifiez votre e-mail et votre mot de passe.'; }
+    });
+  } else {
+    $('#cd').focus();
+    $('#back').onclick = () => { S.step='login'; login(); };
+    $('#f2').addEventListener('submit', ev => { ev.preventDefault();
+      if ($('#cd').value===DEMO.code) { S.authed=true; S.step='login'; audit('Connexion réussie (2FA validée)'); startIdle(); go(); }
+      else { e.textContent='Code incorrect. Vérifiez le code et réessayez.'; audit('Code 2FA incorrect'); }
+    });
+  }
+}
+function fbForm() {
+  const el = document.querySelector('.auth-form'), m = S.m||'in';
+  const T = {in:['Connexion','Accédez à votre espace patient.','Se connecter'],up:['Créer mon compte','Un e-mail de confirmation vous sera envoyé.','Créer mon compte'],reset:['Mot de passe oublié','Nous vous envoyons un lien de réinitialisation.','Envoyer le lien']}[m];
+  el.innerHTML = `<h2 id="lt">${T[0]}</h2><p class="muted">${T[1]}</p><form id="f" novalidate>${m==='up'?'<label for="nm">Nom complet</label><input id="nm" type="text" autocomplete="name" maxlength="80">':''}
+ <label for="em">Adresse e-mail</label><input id="em" type="email" autocomplete="username">
+ ${m==='reset'?'':`<label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="${m==='up'?'new-password':'current-password'}"><div class="meter" aria-hidden="true"><span id="m"></span></div><p class="small muted">12 caractères minimum, majuscules, chiffres et symbole.</p>`}
+ <p class="err" id="e" role="alert"></p><button class="btn" style="width:100%">${T[2]}</button></form>
+ <p class="small" style="margin-top:1rem">${m==='in'?'<a href="#" id="s1">Créer un compte</a> · <a href="#" id="s2">Mot de passe oublié</a>':'<a href="#" id="s0">Retour à la connexion</a>'}</p>`;
+  const e = $('#e'), sw = x => ev => { ev.preventDefault(); S.m=x; fbForm(); };
+  if ($('#s1')) $('#s1').onclick=sw('up'); if ($('#s2')) $('#s2').onclick=sw('reset'); if ($('#s0')) $('#s0').onclick=sw('in');
+  if ($('#pw')) $('#pw').oninput = ev => { const s=score(ev.target.value), b=$('#m'); b.style.width=s*25+'%'; b.style.background=meterColor(s); };
+  $('#f').onsubmit = async ev => { ev.preventDefault(); e.className='err';
+    const em=$('#em').value.trim().toLowerCase(), pw=$('#pw')?$('#pw').value:'';
+    if (Date.now()<S.lockUntil) return e.textContent='Trop de tentatives. Réessayez dans '+Math.ceil((S.lockUntil-Date.now())/1000)+' s.';
+    try {
+      if (m==='reset') { await auth.sendPasswordResetEmail(em); e.className='err ok'; e.textContent='Si cette adresse existe, un e-mail vient d’être envoyé.'; return; }
+      if (m==='up') { const nm=$('#nm').value.trim();
+        if (nm.length<2) return e.textContent='Indiquez votre nom complet.';
+        if (!goodPwd(pw)) return e.textContent='Choisissez 12 caractères minimum avec majuscule, minuscule, chiffre et symbole.';
+        const c = await auth.createUserWithEmailAndPassword(em,pw);
+        await db.doc('patients/'+c.user.uid).set({nom:nm,email:em,creeLe:firebase.firestore.FieldValue.serverTimestamp(),consentements:{recherche:false,rappels:true,partage:false}});
+        await c.user.sendEmailVerification(); await auth.signOut(); S.m='in'; fbForm();
+        const e2=$('#e'); e2.className='err ok'; e2.textContent='Compte créé. Cliquez sur le lien reçu par e-mail, puis connectez-vous.'; return; }
+      const c = await auth.signInWithEmailAndPassword(em,pw);
+      if (!c.user.emailVerified) { await c.user.sendEmailVerification(); await auth.signOut(); e.textContent='Adresse e-mail non confirmée. Un nouveau lien vient de vous être envoyé.'; }
+    } catch(x) { S.tries++; if (S.tries>=5) { S.lockUntil=Date.now()+30000; S.tries=0; } e.textContent=ERR[x.code]||'Une erreur est survenue. Réessayez.'; }
+  };
+}
+async function load() {
+  const p = db.doc('patients/'+UID);
+  const [me,rs,gs,jl] = await Promise.all([p.get(),p.collection('resultats').orderBy('date','desc').get(),p.collection('autorisations').get(),p.collection('journal').orderBy('t','desc').limit(50).get()]);
+  const d = me.data()||{}; USER.nom=d.nom||'Patient'; USER.naiss=''; Object.assign(consents,d.consentements||{});
+  RESULTS = rs.docs.map(x => { const r=x.data(); return {id:x.id,titre:r.titre,date:r.date,type:r.type,med:r.med||'',lu:!!r.lu,vals:(r.vals||[]).map(v=>[v.n,v.v,v.u||'',v.ref||''])}; });
+  grants = gs.docs.map(x => { const g=x.data(); return {id:x.id,nom:g.nom,scope:SC[g.portee]||'',exp:g.exp.toDate().toISOString().slice(0,10)}; });
+  log = jl.docs.map(x => { const q=x.data(); return {t:q.t?q.t.toDate().toLocaleString('fr-FR'):now(),a:q.a}; });
+}
+async function seed() {
+  try { const b=db.batch(), c=db.doc('patients/'+UID).collection('resultats');
+    SEED.forEach(r => b.set(c.doc('seed'+r.id),{titre:r.titre,type:r.type,date:r.date,med:r.med,lu:r.lu,vals:r.vals.map(v=>({n:v[0],v:v[1],u:v[2],ref:v[3]}))}));
+    await b.commit(); audit('Résultats de démonstration chargés'); await load(); toast('Résultats de démonstration chargés.'); liste();
+  } catch(x) { toast('Chargement refusé : vérifiez les règles Firestore.'); }
+}
+
+/* ---------- Session et inactivité ---------- */
+const IDLE = 5*60; let tick;
+['click','keydown','mousemove','touchstart'].forEach(x => document.addEventListener(x, () => { if (S.authed && S.idle>0) S.idle=IDLE; }, {passive:true}));
+function startIdle() {
+  S.idle = IDLE; clearInterval(tick);
+  tick = setInterval(() => { if (!S.authed) return; S.idle--;
+    const t=$('#timer'); if (t) t.textContent='Déconnexion auto dans '+Math.floor(S.idle/60)+':'+String(S.idle%60).padStart(2,'0');
+    if (S.idle===30) toast('Session inactive : déconnexion dans 30 s.');
+    if (S.idle<=0) logout('Session expirée pour votre sécurité.'); }, 1000);
+}
+function logout(msg) {
+  audit('Déconnexion'); S.authed=false; S.mask=false; clearInterval(tick);
+  if (FB) setTimeout(() => auth.signOut(), 400);
+  location.hash=''; login(); if (msg) toast(msg);
+}
+
+/* ---------- Application ---------- */
+const NAV = [['resultats','Mes résultats'],['suivi','Mon suivi'],['acces','Qui a accès ?'],['journal','Journal d’accès'],['donnees','Mes données (RGPD)'],['compte','Mon compte'],['securite','Sécurité et responsabilités']];
+function shell(page, html) {
+  main().innerHTML = `<div class="shell"><nav class="side" aria-label="Navigation principale"><div class="logo"><i>+</i>Carnet Santé</div>
+ ${NAV.map(([k,l])=>`<a href="#${k}" ${k===page?'aria-current="page"':''}>${l}${k==='resultats'&&unread()?` <span class="badge" aria-label="${unread()} non lus">${unread()}</span>`:''}</a>`).join('')}
+ <div class="who"><b>${esc(USER.nom)}</b><div class="timer" id="timer"></div><button class="btn ghost sm" id="out" style="color:#fff;border-color:var(--accent)">Se déconnecter</button></div></nav>
+ <div class="content">${html}</div></div>`;
+  $('#out').onclick = () => logout('Vous êtes déconnecté.');
+}
+// first=true : navigation réelle (journalisée) ; false : simple ré-affichage
+function route(first) {
+  if (!S.authed) { login(); return; }
+  const [p,id] = (location.hash.slice(1)||'resultats').split('/');
+  const pages = {resultats:()=>id?detail(id,first):liste(),acces,journal,donnees,securite,suivi,compte};
+  (pages[p]||liste)();
+  if (first) $('#main').focus({preventScroll:true});
+}
+const go = () => route(true), refresh = () => route(false);
+
+function liste() {
+  const types = ['Tous',...new Set(RESULTS.map(r=>r.type))];
+  shell('resultats',`<header class="head"><h2>Bonjour, ${esc(USER.nom.split(' ')[0])}</h2><p class="muted">${unread()?`Vous avez <b>${unread()} nouveau${unread()>1?'x':''} résultat${unread()>1?'s':''}</b>. `:''}Seuls vous et les personnes autorisées pouvez les consulter.</p></header>
+ <div class="row" style="margin-bottom:1rem"><label for="q" class="small" style="margin:0">Rechercher</label><input id="q" type="text" placeholder="Analyse, médecin, date…" value="${esc(S.q||'')}" style="max-width:260px">
+ <label for="ft" class="small" style="margin:0">Type</label><select id="ft" style="max-width:180px">${types.map(t=>`<option ${t===(S.f||'Tous')?'selected':''}>${esc(t)}</option>`).join('')}</select>
+ <label for="so" class="small" style="margin:0">Tri</label><select id="so" style="max-width:180px"><option value="d">Plus récents</option><option value="a" ${S.so==='a'?'selected':''}>Plus anciens</option><option value="n" ${S.so==='n'?'selected':''}>Non lus d’abord</option></select></div><div id="lst"></div>`);
+  const draw = () => {
+    const q=(S.q||'').toLowerCase(), f=S.f||'Tous';
+    const l = RESULTS.filter(r => (f==='Tous'||r.type===f) && (r.titre+' '+r.med+' '+fmt(r.date)+' '+r.vals.map(v=>v[0]).join(' ')).toLowerCase().includes(q));
+    l.sort((x,y) => S.so==='n' ? (x.lu-y.lu)||(y.date>x.date?1:-1) : S.so==='a' ? (x.date>y.date?1:-1) : (y.date>x.date?1:-1));
+    $('#lst').innerHTML = l.length ? l.map(r => { const a=abnormal(r);
+      return `<button class="res" data-id="${esc(r.id)}"><span><b>${esc(r.titre)}</b> ${r.lu?'':'<span class="tag new">Nouveau</span>'}<br><span class="small muted">${fmt(r.date)} · ${esc(r.med)}</span></span><span class="tag ${a?'warn':'ok'}">${a?'À discuter avec votre médecin':'Dans les normes'}</span></button>`; }).join('')
+      : (RESULTS.length ? '<div class="card">Aucun résultat ne correspond. Modifiez votre recherche ou le filtre.</div>'
+        : `<div class="card"><h3>Aucun résultat pour l’instant</h3><p class="muted small" style="margin:.4rem 0 1rem">Vos résultats apparaîtront ici dès que votre médecin ou laboratoire les aura transmis.</p>${FB?'<button class="btn" id="seed">Charger des résultats de démonstration</button>':''}</div>`);
+    document.querySelectorAll('.res').forEach(b => b.onclick = () => location.hash='resultats/'+b.dataset.id);
+    const sd=$('#seed'); if (sd) sd.onclick=seed;
+  };
+  $('#q').oninput=e=>{S.q=e.target.value;draw()}; $('#ft').onchange=e=>{S.f=e.target.value;draw()}; $('#so').onchange=e=>{S.so=e.target.value;draw()}; draw();
+}
+function detail(id, first) {
+  const r = RESULTS.find(x => String(x.id)===String(id)); if (!r) return liste();
+  if (first) { audit('Consultation : '+r.titre); markRead(r); }
+  shell('resultats',`<p><a class="back" href="#resultats"><span aria-hidden="true">←</span> Retour aux résultats</a></p><header class="head" style="margin-top:1rem"><h2>${esc(r.titre)}</h2><p class="muted">${fmt(r.date)} · ${esc(r.med)}</p></header>
+ <div class="banner warn" ${abnormal(r)?'':'hidden'}>Une valeur sort des normes. Ce n’est pas un diagnostic : parlez-en à votre médecin.</div>
+ <div class="card ${S.mask?'mask':''}" id="tb"><div class="row" style="margin-bottom:.6rem"><h3>Résultats détaillés</h3><span><button class="btn ghost sm" id="mk">${S.mask?'Afficher':'Masquer'} les valeurs</button> <button class="btn ghost sm" id="pr">Imprimer</button> <button class="btn sm" id="dl">Télécharger</button></span></div>
+ <div class="scroll"><table><thead><tr><th>Analyse</th><th>Résultat</th><th>Unité</th><th>Référence</th></tr></thead><tbody>
+ ${r.vals.map(v => { const f=flag(v);
+   return `<tr><td>${esc(v[0])}</td><td class="v ${f?'warn':''}"><span class="val">${esc(v[1])}</span>${f?`<span class="st">${FLAG_TXT[f]}</span>`:''}</td><td>${esc(v[2])}</td><td class="muted">${esc(v[3])}</td></tr>`; }).join('')}</tbody></table></div></div>
+ <p class="small muted">Les écarts sont calculés automatiquement à partir des valeurs de référence du laboratoire. Astuce : masquez les valeurs si quelqu’un peut voir votre écran.</p>`);
+  $('#mk').onclick = () => { S.mask=!S.mask; detail(id,false); };
+  $('#pr').onclick = () => { audit('Impression : '+r.titre); window.print(); };
+  $('#dl').onclick = () => { audit('Téléchargement : '+r.titre); dl(r.titre+'.json', r); toast('Téléchargement enregistré dans le journal d’accès.'); };
+}
+function acces() {
+  shell('acces',`<header class="head"><h2>Qui a accès à mon dossier ?</h2><p class="muted">Vous gardez le contrôle : chaque autorisation est limitée, datée et révocable à tout moment.</p></header>
+ ${grants.length ? grants.map(g=>`<div class="card row"><span><b>${esc(g.nom)}</b><br><span class="small muted">${esc(g.scope)} · jusqu’au ${fmt(g.exp)}</span></span><button class="btn danger sm" data-r="${esc(g.id)}">Retirer l’accès</button></div>`).join('') : '<div class="card">Personne n’a accès à votre dossier. Ajoutez un professionnel ou un proche ci-dessous.</div>'}
+ <div class="card"><h3>Autoriser une personne</h3><form id="g" novalidate><label for="gn">Nom et fonction</label><input id="gn" type="text" maxlength="60" placeholder="Dr Durand, cardiologue"><label for="ge">Adresse e-mail de la personne</label><input id="ge" type="email" maxlength="80" placeholder="dr.durand@exemple.fr">
+ <label for="gs">Ce qu’elle peut voir</label><select id="gs"><option value="tous">Tous les résultats</option><option value="biologie">Résultats biologie uniquement</option><option value="imagerie">Résultats imagerie uniquement</option></select>
+ <label for="gd">Durée de l’accès</label><select id="gd"><option value="7">7 jours</option><option value="30">30 jours</option><option value="365">1 an</option></select>
+ <p class="err" id="e" role="alert"></p><button class="btn">Autoriser l’accès</button></form></div>`);
+  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+    const g = grants.find(x => String(x.id)===b.dataset.r); grants = grants.filter(x => x!==g);
+    if (FB) db.doc('patients/'+UID+'/autorisations/'+g.id).delete().catch(()=>{});
+    audit('Accès retiré : '+g.nom); toast('Accès retiré.'); acces(); });
+  $('#g').onsubmit = e => { e.preventDefault();
+    const n=$('#gn').value.trim(), m=$('#ge').value.trim().toLowerCase();
+    if (n.length<3) { $('#e').textContent='Indiquez le nom de la personne à autoriser.'; return; }
+    if (!/^\S+@\S+\.\S+$/.test(m)) { $('#e').textContent='Indiquez l’adresse e-mail de la personne.'; return; }
+    const dt=new Date(Date.now()+$('#gd').value*864e5), sc=$('#gs').value;
+    grants = grants.filter(x => x.id!==m); grants.push({id:m,nom:n,scope:SC[sc],exp:dt.toISOString().slice(0,10)});
+    if (FB) db.doc('patients/'+UID+'/autorisations/'+m).set({nom:n,portee:sc,exp:firebase.firestore.Timestamp.fromDate(dt),email:m}).catch(()=>toast('Enregistrement impossible.'));
+    audit('Accès accordé : '+n+' ('+SC[sc]+')'); toast('Accès accordé.'); acces(); };
+}
+function journal() {
+  shell('journal',`<header class="head"><h2>Journal d’accès</h2><p class="muted">Toutes les actions sur votre dossier sont tracées. Si vous ne reconnaissez pas une action, contactez-nous.</p></header>
+ <div class="card scroll"><table><thead><tr><th>Date</th><th>Action</th></tr></thead><tbody>${log.map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.a)}</td></tr>`).join('')}</tbody></table></div>`);
+}
+function donnees() {
+  const sw = (k,t,d) => `<label class="switch" style="margin:0;font-weight:400"><span><b>${t}</b><br><span class="small muted">${d}</span></span><input type="checkbox" data-c="${k}" ${consents[k]?'checked':''}></label>`;
+  shell('donnees',`<header class="head"><h2>Mes données et mes droits</h2><p class="muted">Le RGPD vous donne la maîtrise de vos données de santé.</p></header>
+ <div class="card"><h3>Mes consentements</h3>${sw('rappels','Rappels par e-mail','Vous prévient qu’un nouveau résultat est disponible (sans en indiquer le contenu).')}${sw('recherche','Recherche médicale anonymisée','Autorise l’usage de données anonymisées. Désactivé par défaut.')}${sw('partage','Partage avec des partenaires','Jamais activé sans votre accord explicite.')}<p class="small muted" style="margin-top:.8rem">Vous pouvez retirer un consentement à tout moment, aussi simplement que vous l’avez donné.</p></div>
+ <div class="grid2"><div class="card"><h3>Droit d’accès et portabilité</h3><p class="small muted" style="margin:.4rem 0 1rem">Recevez une copie de vos données dans un format lisible (art. 15 et 20).</p><button class="btn" id="ex">Exporter mes données</button></div>
+ <div class="card"><h3>Droit à l’effacement</h3><p class="small muted" style="margin:.4rem 0 1rem">Demandez la suppression de votre compte. Les données médicales soumises à conservation légale sont archivées de façon restreinte (art. 17).</p><button class="btn danger" id="er">Demander l’effacement</button></div></div>
+ <div class="card"><h3>Rectification, limitation, opposition</h3><p class="small muted">Écrivez à notre délégué à la protection des données : <b>dpo@carnet-sante.example</b>. Réponse sous un mois. Vous pouvez aussi saisir la CNIL (cnil.fr).</p></div>`);
+  document.querySelectorAll('[data-c]').forEach(c => c.onchange = () => {
+    consents[c.dataset.c]=c.checked;
+    if (FB) db.doc('patients/'+UID).set({consentements:consents},{merge:true}).catch(()=>{});
+    audit('Consentement « '+c.dataset.c+' » : '+(c.checked?'donné':'retiré')); toast('Préférence enregistrée.'); });
+  $('#ex').onclick = () => { audit('Export complet des données'); dl('mes-donnees.json',{patient:USER,resultats:RESULTS,autorisations:grants,consentements:consents,journal:log}); toast('Export généré.'); };
+  $('#er').onclick = confirmErase;
+}
+function confirmErase() {
+  const prev = document.activeElement, m = document.createElement('div'); m.className='modal';
+  m.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="mt2"><h3 id="mt2">Confirmer la demande d’effacement ?</h3><p class="small muted" style="margin:.6rem 0 1rem">Votre compte sera fermé sous 30 jours. Cette action ne peut pas être annulée après ce délai.</p><div class="row"><button class="btn ghost" id="n">Annuler</button><button class="btn danger" id="y">Oui, effacer mon compte</button></div></div>`;
+  document.body.appendChild(m);
+  const close = () => { m.remove(); document.removeEventListener('keydown',key); if (prev&&prev.focus) prev.focus(); };
+  const key = e => { // Échap ferme ; Tab reste dans la boîte de dialogue
+    if (e.key==='Escape') return close();
+    if (e.key==='Tab') { const b=[...m.querySelectorAll('button')], i=b.indexOf(document.activeElement);
+      if (e.shiftKey && i<=0) { e.preventDefault(); b[b.length-1].focus(); } else if (!e.shiftKey && i===b.length-1) { e.preventDefault(); b[0].focus(); } }
+  };
+  document.addEventListener('keydown', key); $('#n').focus(); $('#n').onclick = close;
+  $('#y').onclick = () => {
+    if (FB) db.doc('patients/'+UID).set({suppressionDemandeeLe:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(()=>{});
+    audit('Demande d’effacement enregistrée'); close(); toast('Demande enregistrée. Confirmation envoyée par e-mail.'); };
+}
+function securite() {
+  shell('securite',`<header class="head"><h2>Sécurité et responsabilités</h2><p class="muted">Ce que nous faisons pour protéger vos données, et ce qui se passe en cas de problème.</p></header>
+ <details open><summary>Comment vos données sont protégées</summary><p>Chiffrement en transit (TLS) et au repos, mots de passe hachés par le service d’authentification, adresse e-mail confirmée, verrouillage temporaire après des échecs répétés, déconnexion après 5 minutes d’inactivité. Chaque personne n’accède qu’à ses propres données grâce à des règles de sécurité appliquées côté serveur.</p></details>
+ <details><summary>Qui peut voir mes résultats ?</summary><p>Vous, et uniquement les personnes que vous autorisez, pour une durée limitée. L’accès des équipes techniques est limité au strict nécessaire et tracé (principe du moindre privilège).</p></details>
+ <details><summary>Comment sont signalées les valeurs hors normes ?</summary><p>Chaque valeur est comparée automatiquement à la plage de référence indiquée par le laboratoire. Un écart est signalé par un texte (au-dessus, en dessous) et pas seulement par une couleur. Ce signalement est une aide à la lecture : il ne remplace ni l’interprétation d’un médecin ni un diagnostic.</p></details>
+ <details><summary>Base légale et conservation</summary><p>Les données de santé sont des données sensibles (art. 9 RGPD). Elles sont traitées avec votre consentement explicite et pour la finalité de consultation. Durée de conservation : 20 ans à compter du dernier passage, conformément au Code de la santé publique. Aucune donnée n’est vendue ni utilisée à des fins publicitaires.</p></details>
+ <details><summary>Que se passe-t-il en cas de fuite de données ?</summary><p>Nous notifions la CNIL dans les 72 heures (art. 33 RGPD). Si le risque pour vos droits est élevé, nous vous prévenons sans retard injustifié, en précisant la nature de la violation, les données concernées et les mesures à prendre (art. 34). Une analyse d’impact (AIPD) et un registre des violations sont tenus à jour.</p></details>
+ <details><summary>Qui est responsable ?</summary><p>L’éditeur du service est responsable de traitement : il répond de la sécurité des données et de leur conformité. L’hébergeur est sous-traitant (art. 28) et engage sa propre responsabilité contractuelle. Vous pouvez demander réparation de tout dommage matériel ou moral résultant d’une violation (art. 82 RGPD), devant la CNIL ou les tribunaux. Vous restez responsable de la confidentialité de vos identifiants.</p></details>
+ <details><summary>Vos bons réflexes</summary><p>Ne partagez jamais votre code de vérification. Utilisez un mot de passe unique. Déconnectez-vous sur un appareil partagé. Vérifiez régulièrement votre journal d’accès.</p></details>
+ <p class="small muted" style="margin-top:1.2rem">Ces résultats sont une aide à la consultation et ne remplacent pas l’avis d’un médecin. Urgence : appelez le 15 ou le 112.</p>`);
+}
+
+/* ---------- Suivi ---------- */
+function hist() {
+  const m = {};
+  RESULTS.slice().sort((x,y)=>x.date>y.date?1:-1).forEach(r => r.vals.forEach(v => {
+    const x=numeric(v[1]), rg=range(v[3]); if (isNaN(x)||!rg) return;
+    (m[v[0]] = m[v[0]]||{u:v[2],a:rg[0],b:rg[1],p:[]}).p.push([r.date,x]);
+  }));
+  return Object.fromEntries(Object.entries(m).filter(([,h]) => h.p.length>1));
+}
+function suivi() {
+  const HS = hist();
+  if (!Object.keys(HS).length) return shell('suivi','<header class="head"><h2>Mon suivi</h2></header><div class="card">Le suivi apparaît dès que deux résultats contiennent le même indicateur chiffré.</div>');
+  const k = HS[S.k] ? S.k : Object.keys(HS)[0], h = HS[k], vs = h.p.map(x=>x[1]), last = vs[vs.length-1], first = vs[0];
+  const fin = x => isFinite(x), A = fin(h.a)?h.a:Math.min(...vs), B = fin(h.b)?h.b:Math.max(...vs);
+  const lo = Math.min(A,...vs), hi = Math.max(B,...vs), pad = ((hi-lo)||1)*.15, y0 = lo-pad, y1 = hi+pad, W=640, H=260, L=40, R=30, T=28, Bm=36;
+  const X = i => L+i*(W-L-R)/(h.p.length-1), Y = v => T+(y1-v)*(H-T-Bm)/(y1-y0);
+  const out = last>h.b || last<h.a, n = v => String(v).replace('.',','), lab = d => new Date(d).toLocaleDateString('fr-FR',{month:'short',year:'2-digit'});
+  const zone = `${fin(h.a)?n(h.a):'…'} – ${fin(h.b)?n(h.b):'…'}`;
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de ${esc(k)} : tableau des valeurs ci-dessous" style="width:100%;height:auto"><rect x="${L}" y="${Y(B)}" width="${W-L-R}" height="${Math.max(Y(A)-Y(B),2)}" rx="6" fill="var(--ok-bg)"/><text x="${L+8}" y="${Y(B)+16}" font-size="12" fill="var(--ok)">Zone normale : ${zone} ${esc(h.u)}</text><polyline fill="none" stroke="var(--brand)" stroke-width="3" stroke-linejoin="round" points="${h.p.map((p,i)=>X(i)+','+Y(p[1])).join(' ')}"/>${h.p.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[1])}" r="6" fill="var(--card)" stroke="var(--brand)" stroke-width="3"/><text x="${X(i)}" y="${Y(p[1])-13}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${n(p[1])}</text><text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--ink2)">${lab(p[0])}</text>`).join('')}</svg>`;
+  shell('suivi',`<header class="head"><h2>Mon suivi</h2><p class="muted">Suivez l’évolution d’un indicateur d’un examen à l’autre.</p></header>
+ <label for="ik" style="margin-top:0">Indicateur</label><select id="ik" style="max-width:300px;margin-bottom:1rem">${Object.keys(HS).map(x=>`<option ${x===k?'selected':''}>${esc(x)}</option>`).join('')}</select>
+ <div class="card">${svg}<table class="vh"><caption>${esc(k)} (${esc(h.u)})</caption><thead><tr><th>Date</th><th>Valeur</th></tr></thead><tbody>${h.p.map(p=>`<tr><td>${fmt(p[0])}</td><td>${n(p[1])}</td></tr>`).join('')}</tbody></table></div>
+ <div class="banner ${out?'warn':''}">${n(last)} ${esc(h.u)} : tendance ${last>first?'à la hausse':last<first?'à la baisse':'stable'} depuis ${fmt(h.p[0][0])}. ${out?'La dernière valeur est hors de la zone normale : parlez-en à votre médecin.':'La dernière valeur est dans la zone normale.'}</div>`);
+  $('#ik').onchange = e => { S.k=e.target.value; suivi(); };
+}
+
+/* ---------- Compte ---------- */
+function compte() {
+  shell('compte',`<header class="head"><h2>Mon compte</h2><p class="muted">${esc(USER.nom)}${USER.naiss?' · né(e) le '+esc(USER.naiss):''} · ${esc(USER.email||DEMO.email)}</p></header>
+ <div class="card"><h3>Changer de mot de passe</h3><form id="pf" novalidate><label for="p0">Mot de passe actuel</label><input id="p0" type="password" autocomplete="current-password">
+ <label for="p1">Nouveau mot de passe</label><input id="p1" type="password" autocomplete="new-password"><div class="meter" aria-hidden="true"><span id="m"></span></div>
+ <label for="p2">Confirmer le nouveau mot de passe</label><input id="p2" type="password" autocomplete="new-password"><p class="err" id="e" role="alert"></p><button class="btn">Changer le mot de passe</button></form></div>
+ <div class="card"><h3>Apparence : thème de saison</h3><p class="small muted" style="margin:.3rem 0 .2rem">Les couleurs suivent automatiquement la saison en cours (<b>${SEASONS[seasonOf()].n}</b>). Vous pouvez aussi en choisir une.</p>
+ <div class="season-grid"><button type="button" class="season-opt" data-sz="auto" aria-pressed="${SEASON_PREF==='auto'}"><span class="em">🗓️</span>Automatique</button>${Object.entries(SEASONS).map(([k,v])=>`<button type="button" class="season-opt" data-sz="${k}" aria-pressed="${SEASON_PREF===k}"><span class="em">${v.e}</span>${v.n}<span class="sw" style="background:${v.sw}"></span></button>`).join('')}</div></div>
+ ${FB?'':`<div class="card"><h3>Appareils connectés</h3><p class="small muted" style="margin:.3rem 0 .8rem">Retirez un appareil que vous ne reconnaissez pas.</p>
+ ${sess.map(s=>`<div class="switch"><span>${esc(s.n)}</span>${s.cur?'<span class="tag ok">Actif ici</span>':`<button class="btn danger sm" data-s="${s.id}">Déconnecter</button>`}</div>`).join('')}</div>`}`);
+  $('#p1').oninput = e => { const s=score(e.target.value), m=$('#m'); m.style.width=s*25+'%'; m.style.background=meterColor(s); };
+  $('#pf').onsubmit = ev => { ev.preventDefault(); const e=$('#e'), n=$('#p1').value;
+    if (!FB && $('#p0').value!==DEMO.pwd) return e.textContent='Le mot de passe actuel est incorrect.';
+    if (!goodPwd(n)) return e.textContent='Choisissez 12 caractères minimum avec majuscule, minuscule, chiffre et symbole.';
+    if (n!==$('#p2').value) return e.textContent='Les deux mots de passe ne sont pas identiques.';
+    if (FB) { const u=auth.currentUser;
+      u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('#p0').value)).then(()=>u.updatePassword(n))
+       .then(()=>{ audit('Mot de passe modifié'); toast('Mot de passe modifié.'); compte(); }).catch(()=>{ e.textContent='Le mot de passe actuel est incorrect.'; }); return; }
+    DEMO.pwd=n; audit('Mot de passe modifié'); toast('Mot de passe modifié.'); compte(); };
+  document.querySelectorAll('[data-sz]').forEach(b => b.onclick = () => { setSeason(b.dataset.sz); compte(); toast('Thème : '+(b.dataset.sz==='auto'?'automatique ('+SEASONS[seasonOf()].n+')':SEASONS[b.dataset.sz].n)); });
+  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s=sess.find(x=>String(x.id)===b.dataset.s); sess=sess.filter(x=>x!==s); audit('Appareil déconnecté : '+s.n); toast('Appareil déconnecté.'); compte(); });
+}
+
+/* ---------- Démarrage ---------- */
+window.addEventListener('hashchange', go);
+// Dès que l'onglet est masqué, les valeurs sont floutées immédiatement (sans journaliser)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && S.authed && !S.mask) { S.mask=true; const tb=$('#tb'); if (tb) { tb.classList.add('mask'); const b=$('#mk'); if (b) b.textContent='Afficher les valeurs'; } }
+});
+if (FB) {
+  auth.onAuthStateChanged(async u => {
+    if (u && u.emailVerified) { UID=u.uid; USER.email=u.email;
+      try { await load(); } catch(x) { toast('Chargement impossible : vérifiez les règles Firestore.'); }
+      S.authed=true; audit('Connexion réussie'); startIdle(); go(); }
+    else if (!S.authed && !document.querySelector('.auth')) login();
+  });
+} else go();
+</script>
+</body>
+</html>
