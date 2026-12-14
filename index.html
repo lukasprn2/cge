@@ -2,7 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ff5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080f33" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnet Santé">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>Carnet Santé – Mes résultats médicaux</title>
@@ -133,11 +140,22 @@ summary{font-weight:600;cursor:pointer}details p{margin-top:.6rem}
 .score li{list-style:none;padding:.4rem 0;border-bottom:1px solid var(--line)}
 @media(max-width:520px){.norms{grid-template-columns:1fr}}
 @media print{.side,.btn,#season-effects{display:none}.shell{display:block}}
+
+/* PWA */
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#pwa-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:90;display:none;gap:.6rem;align-items:center;background:var(--card);color:var(--ink);border:1.5px solid var(--brand);border-radius:14px;padding:.6rem .8rem;box-shadow:0 8px 28px var(--sh2);max-width:calc(100% - 24px)}
+#pwa-bar.show{display:flex}
+#offline{position:fixed;top:env(safe-area-inset-top);left:0;right:0;z-index:95;background:var(--warn);color:#fff;text-align:center;font-size:.85rem;padding:.25rem;display:none}
+#offline.show{display:block}
+@media(display-mode:standalone){html{overscroll-behavior-y:none}}
+@media print{#pwa-bar,#offline{display:none}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
 <div id="app"><main id="main" tabindex="-1"></main></div>
+<div id="offline" role="status">Vous êtes hors connexion : l’application reste utilisable, mais les données ne seront pas actualisées.</div>
+<div id="pwa-bar" role="dialog" aria-label="Installer l’application"><span id="pwa-txt" class="small">Installez Carnet Santé sur votre écran d’accueil.</span><button class="btn sm" id="pwa-ok">Installer</button><button class="btn ghost sm" id="pwa-no" aria-label="Fermer">✕</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -542,6 +560,31 @@ function compte() {
   document.querySelectorAll('[data-sz]').forEach(b => b.onclick = () => { setSeason(b.dataset.sz); compte(); toast('Thème : '+(b.dataset.sz==='auto'?'automatique ('+SEASONS[seasonOf()].n+')':SEASONS[b.dataset.sz].n)); });
   document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s=sess.find(x=>String(x.id)===b.dataset.s); sess=sess.filter(x=>x!==s); audit('Appareil déconnecté : '+s.n); toast('Appareil déconnecté.'); compte(); });
 }
+
+
+/* ---------- PWA : installation, mises à jour, hors connexion ---------- */
+(function(){
+  const bar=$('#pwa-bar'), txt=$('#pwa-txt'), ok=$('#pwa-ok'), no=$('#pwa-no'); let dp=null;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const dismissed = () => { try { return localStorage.getItem('cs-pwa-no')==='1'; } catch(e) { return false; } };
+  no.onclick = () => { bar.classList.remove('show'); try { localStorage.setItem('cs-pwa-no','1'); } catch(e) {} };
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp=e; if (!standalone && !dismissed()) bar.classList.add('show'); });
+  ok.onclick = async () => { if (!dp) return bar.classList.remove('show'); dp.prompt(); await dp.userChoice; dp=null; bar.classList.remove('show'); };
+  window.addEventListener('appinstalled', () => { bar.classList.remove('show'); toast('Application installée.'); });
+  // iOS Safari : pas d'invite automatique, on explique le geste
+  if (/iphone|ipad/i.test(navigator.userAgent) && !standalone && !dismissed()) {
+    txt.innerHTML='Pour installer : touchez <b>Partager</b> puis <b>Sur l’écran d’accueil</b>.'; ok.style.display='none'; setTimeout(()=>bar.classList.add('show'),2500);
+  }
+  const off=$('#offline'), net=()=>off.classList.toggle('show',!navigator.onLine);
+  addEventListener('online',net); addEventListener('offline',net); net();
+  if ('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.addEventListener('updatefound', () => { const w=reg.installing; w&&w.addEventListener('statechange', () => {
+        if (w.state==='installed' && navigator.serviceWorker.controller) { txt.textContent='Une nouvelle version est disponible.'; ok.textContent='Mettre à jour'; ok.style.display=''; ok.onclick=()=>w.postMessage('skipWaiting'); bar.classList.add('show'); } }); });
+    }).catch(()=>{});
+    let rl=false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!rl && S.authed===false) { rl=true; location.reload(); } });
+  }
+})();
 
 /* ---------- Démarrage ---------- */
 window.addEventListener('hashchange', go);

@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Carnet Santé – Mes résultats médicaux",
+  "short_name": "Carnet Santé",
+  "description": "Consultez vos résultats médicaux en toute confidentialité.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eef3ff",
+  "theme_color": "#1d4ff5",
+  "categories": ["health", "medical"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Mes résultats", "url": "./#resultats", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Qui a accès ?", "url": "./#acces", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
