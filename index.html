@@ -118,6 +118,17 @@ summary{font-weight:600;cursor:pointer}details p{margin-top:.6rem}
 @media(max-width:820px){.auth{grid-template-columns:1fr}.auth-hero{min-height:auto}.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:.8rem}.side .logo{width:100%;margin:0 0 .4rem}.side .who,.side .timer{display:none}.grid2{grid-template-columns:1fr}}
 @media(max-width:600px){#season-effects .season-scene{right:8px;bottom:8px;font-size:2.5rem}#season-effects .season-scene small{font-size:.58rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}#season-effects .season-particle,#season-effects .season-scene{animation:none!important}.season-particle{display:none}}
+.norms{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;position:relative;z-index:1}
+.norm{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:.65rem .8rem;color:#fff;backdrop-filter:blur(4px)}
+.norm b{display:block;font-size:.92rem}.norm small{display:block;color:#dbe6ff;font-size:.76rem;line-height:1.35;margin:.15rem 0 .35rem}
+.chip{display:inline-block;font-size:.68rem;font-weight:700;padding:.1rem .5rem;border-radius:99px}
+.chip.app{background:var(--accent);color:var(--onacc)}.chip.exp{background:#ffe08a;color:#4a3000}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem;margin-bottom:1rem}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:.8rem 1rem}.stat b{display:block;font:700 1.8rem 'Bricolage Grotesque'}
+.modal .card.wide{max-width:760px;max-height:88vh;overflow:auto}
+.nrm{padding:.8rem 0;border-bottom:1px solid var(--line)}.nrm .chip.exp{background:var(--warn-bg);color:var(--warn)}.nrm .chip.app{background:var(--ok-bg);color:var(--ok)}
+.score li{list-style:none;padding:.4rem 0;border-bottom:1px solid var(--line)}
+@media(max-width:520px){.norms{grid-template-columns:1fr}}
 @media print{.side,.btn,#season-effects{display:none}.shell{display:block}}
 </style>
 </head>
@@ -237,16 +248,33 @@ function applySeason() {
 function setSeason(v) { SEASON_PREF = v; try { v==='auto' ? localStorage.removeItem('cs-saison') : localStorage.setItem('cs-saison',v); } catch(e) {} applySeason(); }
 applySeason();
 
+/* ---------- Normes de sécurité ---------- */
+const NORMS = [
+ ['RGPD','Art. 9, 32, 33 et 34','app','Données de santé protégées, consentements, droits, alerte CNIL sous 72 h.','Les données de santé sont des données sensibles. L’application recueille des consentements retirables, permet l’export, l’effacement et trace chaque accès. En cas de violation, la CNIL est notifiée sous 72 h et les personnes concernées sont prévenues si le risque est élevé.'],
+ ['HDS','Art. L.1111-8 du Code de la santé publique','exp','Hébergement des vraies données chez un hébergeur certifié HDS.','Obligatoire pour héberger des données de santé réelles. Le référentiel HDS v2 s’impose à tous les hébergeurs certifiés depuis le 16 mai 2026. Il impose notamment un hébergement dans l’Espace économique européen. À vérifier avant toute mise en production : la démonstration n’est pas certifiée.'],
+ ['ISO/IEC 27001','Management de la sécurité (version 2022)','exp','Socle international de la certification HDS.','Norme de management de la sécurité de l’information, sur laquelle repose la certification HDS. Elle concerne l’organisation de l’hébergeur et de l’exploitant : analyse de risques, procédures, audits.'],
+ ['Chiffrement','TLS en transit, chiffrement au repos','app','Connexion HTTPS et chiffrement des données stockées.','Les échanges passent par HTTPS (TLS). Le chiffrement au repos est assuré par l’hébergeur de la base. Aucune donnée de santé n’est conservée dans le navigateur : tout reste en mémoire le temps de la session.'],
+ ['Authentification','Recommandations CNIL sur les mots de passe','app','12 caractères minimum, e-mail confirmé, verrouillage, déconnexion à 5 min.','Mot de passe fort exigé, adresse e-mail confirmée, verrouillage temporaire après échecs répétés, déconnexion automatique après 5 minutes d’inactivité, masquage des valeurs quand l’onglet est caché. La double authentification est simulée dans la démonstration et reste à activer en production.'],
+ ['OWASP','Bonnes pratiques de développement web','app','Protection contre l’injection de code et accès cloisonnés.','Toutes les données affichées sont échappées (protection contre le XSS). L’accès à chaque dossier est limité à son propriétaire par des règles de sécurité côté serveur. Un test d’intrusion indépendant reste recommandé avant ouverture au public.'],
+ ['PGSSI-S / ANS','Référentiels de l’Agence du numérique en santé','exp','Identification électronique des usagers et sécurité des systèmes de santé.','Politique générale de sécurité des systèmes d’information de santé et référentiel d’identité électronique des usagers, publiés par l’ANS. Leur application complète relève de l’exploitant du service.']];
+function showNorms() {
+  const prev=document.activeElement, m=document.createElement('div'); m.className='modal';
+  m.innerHTML=`<div class="card wide" role="dialog" aria-modal="true" aria-labelledby="nt"><div class="row"><h3 id="nt">Normes et référentiels de sécurité</h3><button class="btn ghost sm" id="nx">Fermer</button></div>
+  <p class="small muted" style="margin:.4rem 0">Ce qui est appliqué par l’application, et ce qui doit être garanti par l’exploitant avant d’accueillir de vraies données de santé.</p>
+  ${NORMS.map(n=>`<div class="nrm"><div class="row"><b>${n[0]}</b><span class="chip ${n[2]}">${n[2]==='app'?'Appliqué dans l’application':'Exigé de l’exploitant'}</span></div><div class="small muted">${n[1]}</div><p class="small" style="margin-top:.3rem">${n[4]}</p></div>`).join('')}</div>`;
+  document.body.appendChild(m);
+  const close=()=>{m.remove();document.removeEventListener('keydown',k);if(prev&&prev.focus)prev.focus();};
+  const k=e=>{if(e.key==='Escape')close();};
+  document.addEventListener('keydown',k); m.onclick=e=>{if(e.target===m)close();}; $('#nx').onclick=close; $('#nx').focus();
+}
 /* ---------- Connexion ---------- */
 function score(p) { let s=0; if(p.length>=12)s++; if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++; if(/\d/.test(p))s++; if(/[^\w]/.test(p))s++; return s; }
 function login() {
   const demoBox = FB ? '' : `<div class="demo"><b>Compte de démonstration</b><br>${DEMO.email}<br>Mot de passe : ${DEMO.pwd}<br>Code à 6 chiffres : ${DEMO.code}</div>`;
   main().innerHTML = `<div class="auth"><section class="auth-hero"><div class="logo"><i>+</i>Carnet Santé</div>
- <div><h1>Vos résultats, entre vos mains uniquement.</h1><p style="margin:1rem 0 2rem;color:#e0eaff">Consultez vos analyses et examens en toute confidentialité. Vous décidez qui peut les voir, et pour combien de temps.</p>
- <ul class="pledges"><li><b>Données chiffrées</b> pendant le transfert (TLS) et sur les serveurs.</li>
- <li><b>Hébergement en Europe</b>, avec un accès limité à votre seul compte par des règles de sécurité.</li>
- <li><b>Adresse e-mail confirmée</b>, verrouillage après échecs répétés et déconnexion automatique après inactivité.</li>
- <li><b>Journal d’accès</b> : chaque consultation de votre dossier est tracée et visible.</li></ul></div>
+ <div><h1>Vos résultats, entre vos mains uniquement.</h1><p style="margin:1rem 0 1.4rem;color:#e0eaff">Consultez vos analyses et examens en toute confidentialité. Vous décidez qui peut les voir, et pour combien de temps.</p>
+ <div class="norms" role="list">${NORMS.slice(0,6).map(n=>`<div class="norm" role="listitem"><b>${n[0]}</b><small>${n[3]}</small><span class="chip ${n[2]}">${n[2]==='app'?'Appliqué':'Exigé de l’exploitant'}</span></div>`).join('')}</div>
+ <p style="margin-top:1rem"><button type="button" class="btn ghost sm" id="nm" style="color:#fff;border-color:#fff">Voir le détail des normes de sécurité</button></p></div>
  <p class="small" style="color:#dbe6ff">Données de santé traitées sur la base de votre consentement et de l’article 9 du RGPD.</p></section>
  <section class="auth-form" aria-labelledby="lt">${S.step==='login'?`
  <h2 id="lt">Connexion</h2><p class="muted">Accédez à votre espace patient.</p>
@@ -259,6 +287,7 @@ function login() {
  <p class="err" id="e" role="alert"></p><button class="btn" style="width:100%">Vérifier</button></form>
  <p style="margin-top:1rem"><button class="btn ghost sm" id="back">Retour</button></p>`}</section></div>`;
   applySeason();
+  $('#nm').onclick = showNorms;
   if (FB) return fbForm();
   const e = $('#e');
   if (S.step === 'login') {
@@ -360,6 +389,8 @@ const go = () => route(true), refresh = () => route(false);
 function liste() {
   const types = ['Tous',...new Set(RESULTS.map(r=>r.type))];
   shell('resultats',`<header class="head"><h2>Bonjour, ${esc(USER.nom.split(' ')[0])}</h2><p class="muted">${unread()?`Vous avez <b>${unread()} nouveau${unread()>1?'x':''} résultat${unread()>1?'s':''}</b>. `:''}Seuls vous et les personnes autorisées pouvez les consulter.</p></header>
+ <div class="stats"><div class="stat"><b>${RESULTS.length}</b><span class="small muted">résultats</span></div><div class="stat"><b>${unread()}</b><span class="small muted">non lus</span></div><div class="stat"><b>${RESULTS.filter(abnormal).length}</b><span class="small muted">à discuter avec votre médecin</span></div><div class="stat"><b>${grants.length}</b><span class="small muted">personnes autorisées</span></div></div>
+ ${unread()?'<p style="margin-bottom:1rem"><button class="btn ghost sm" id="allread">Tout marquer comme lu</button></p>':''}
  <div class="row" style="margin-bottom:1rem"><label for="q" class="small" style="margin:0">Rechercher</label><input id="q" type="text" placeholder="Analyse, médecin, date…" value="${esc(S.q||'')}" style="max-width:260px">
  <label for="ft" class="small" style="margin:0">Type</label><select id="ft" style="max-width:180px">${types.map(t=>`<option ${t===(S.f||'Tous')?'selected':''}>${esc(t)}</option>`).join('')}</select>
  <label for="so" class="small" style="margin:0">Tri</label><select id="so" style="max-width:180px"><option value="d">Plus récents</option><option value="a" ${S.so==='a'?'selected':''}>Plus anciens</option><option value="n" ${S.so==='n'?'selected':''}>Non lus d’abord</option></select></div><div id="lst"></div>`);
@@ -375,6 +406,7 @@ function liste() {
     const sd=$('#seed'); if (sd) sd.onclick=seed;
   };
   $('#q').oninput=e=>{S.q=e.target.value;draw()}; $('#ft').onchange=e=>{S.f=e.target.value;draw()}; $('#so').onchange=e=>{S.so=e.target.value;draw()}; draw();
+  const ar=$('#allread'); if (ar) ar.onclick=()=>{ RESULTS.forEach(markRead); audit('Tous les résultats marqués comme lus'); liste(); };
 }
 function detail(id, first) {
   const r = RESULTS.find(x => String(x.id)===String(id)); if (!r) return liste();
@@ -445,6 +477,7 @@ function confirmErase() {
 }
 function securite() {
   shell('securite',`<header class="head"><h2>Sécurité et responsabilités</h2><p class="muted">Ce que nous faisons pour protéger vos données, et ce qui se passe en cas de problème.</p></header>
+ <div class="card row"><span><b>Normes et référentiels</b><br><span class="small muted">RGPD, HDS, ISO 27001, OWASP… ce qui est appliqué et ce qui reste à garantir.</span></span><button class="btn sm" id="nn">Consulter</button></div>
  <details open><summary>Comment vos données sont protégées</summary><p>Chiffrement en transit (TLS) et au repos, mots de passe hachés par le service d’authentification, adresse e-mail confirmée, verrouillage temporaire après des échecs répétés, déconnexion après 5 minutes d’inactivité. Chaque personne n’accède qu’à ses propres données grâce à des règles de sécurité appliquées côté serveur.</p></details>
  <details><summary>Qui peut voir mes résultats ?</summary><p>Vous, et uniquement les personnes que vous autorisez, pour une durée limitée. L’accès des équipes techniques est limité au strict nécessaire et tracé (principe du moindre privilège).</p></details>
  <details><summary>Comment sont signalées les valeurs hors normes ?</summary><p>Chaque valeur est comparée automatiquement à la plage de référence indiquée par le laboratoire. Un écart est signalé par un texte (au-dessus, en dessous) et pas seulement par une couleur. Ce signalement est une aide à la lecture : il ne remplace ni l’interprétation d’un médecin ni un diagnostic.</p></details>
@@ -453,6 +486,7 @@ function securite() {
  <details><summary>Qui est responsable ?</summary><p>L’éditeur du service est responsable de traitement : il répond de la sécurité des données et de leur conformité. L’hébergeur est sous-traitant (art. 28) et engage sa propre responsabilité contractuelle. Vous pouvez demander réparation de tout dommage matériel ou moral résultant d’une violation (art. 82 RGPD), devant la CNIL ou les tribunaux. Vous restez responsable de la confidentialité de vos identifiants.</p></details>
  <details><summary>Vos bons réflexes</summary><p>Ne partagez jamais votre code de vérification. Utilisez un mot de passe unique. Déconnectez-vous sur un appareil partagé. Vérifiez régulièrement votre journal d’accès.</p></details>
  <p class="small muted" style="margin-top:1.2rem">Ces résultats sont une aide à la consultation et ne remplacent pas l’avis d’un médecin. Urgence : appelez le 15 ou le 112.</p>`);
+  $('#nn').onclick = showNorms;
 }
 
 /* ---------- Suivi ---------- */
@@ -484,6 +518,8 @@ function suivi() {
 /* ---------- Compte ---------- */
 function compte() {
   shell('compte',`<header class="head"><h2>Mon compte</h2><p class="muted">${esc(USER.nom)}${USER.naiss?' · né(e) le '+esc(USER.naiss):''} · ${esc(USER.email||DEMO.email)}</p></header>
+ <div class="card score"><h3>Santé de la sécurité de mon compte</h3><ul style="padding:0;margin-top:.5rem">${(()=>{const ev=FB?!!(auth.currentUser&&auth.currentUser.emailVerified):true,exp=grants.filter(g=>new Date(g.exp)<new Date(Date.now()+30*864e5)).length;
+ return [[ev,'Adresse e-mail confirmée','À confirmer'],[!FB,'Double authentification active','Non disponible en mode réel : à activer en production'],[grants.length<=3,'Nombre d’accès accordés raisonnable ('+grants.length+')','Plus de 3 accès : retirez ceux qui ne sont plus utiles'],[!exp,'Aucun accès n’expire bientôt','Un accès expire dans moins de 30 jours']].map(([ok,y,n])=>`<li><span class="tag ${ok?'ok':'warn'}">${ok?'✓ OK':'! À revoir'}</span> ${ok?y:n}</li>`).join('');})()}</ul></div>
  <div class="card"><h3>Changer de mot de passe</h3><form id="pf" novalidate><label for="p0">Mot de passe actuel</label><input id="p0" type="password" autocomplete="current-password">
  <label for="p1">Nouveau mot de passe</label><input id="p1" type="password" autocomplete="new-password"><div class="meter" aria-hidden="true"><span id="m"></span></div>
  <label for="p2">Confirmer le nouveau mot de passe</label><input id="p2" type="password" autocomplete="new-password"><p class="err" id="e" role="alert"></p><button class="btn">Changer le mot de passe</button></form></div>
