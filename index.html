@@ -149,6 +149,55 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 #offline.show{display:block}
 @media(display-mode:standalone){html{overscroll-behavior-y:none}}
 @media print{#pwa-bar,#offline{display:none}}
+
+/* Nouvelles pages */
+input[type=date],input[type=time],input[type=tel],textarea{width:100%;padding:.7rem .8rem;border:1.5px solid var(--line);border-radius:10px;background:var(--card);min-height:46px}
+textarea{resize:vertical}
+a.btn{display:inline-block;text-decoration:none;text-align:center}
+.btn.big{display:block;width:100%;padding:1rem;font-size:1.1rem;margin-bottom:.6rem}
+.sosrow{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1rem}
+.rdv{display:flex;gap:1rem;align-items:flex-start}.rdv.old{opacity:.7}
+.rdv-d{min-width:56px;text-align:center;border-radius:12px;background:var(--brand);color:#fff;padding:.4rem .3rem;line-height:1.1}
+.rdv-d b{display:block;font:700 1.6rem 'Bricolage Grotesque'}.rdv-d span{font-size:.8rem;text-transform:uppercase}
+.rdv-i{flex:1;min-width:0}.rdv-a{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.fiche dt{font-size:.78rem;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.fiche dd{font-size:1.1rem;margin:0 0 .9rem;white-space:pre-wrap}
+.menu{color:inherit;text-decoration:none;min-height:56px}
+.mtop,.tabs{display:none}
+@media print{.mtop,.tabs,.noprint,.sosrow{display:none!important}.content{padding:0}}
+
+/* Mobile first : interface simplifiée sur téléphone */
+@media(max-width:820px){
+  .side{display:none}
+  .shell{display:block}
+  .mtop{display:flex;position:sticky;top:0;z-index:20;justify-content:space-between;align-items:center;padding:.6rem 1rem;background:var(--sidebg);color:#fff}
+  .mtop .logo{font-size:1.1rem}
+  .sos{background:var(--warn);color:#fff;font-weight:700;text-decoration:none;padding:.5rem 1rem;border-radius:99px;font-size:.92rem}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:58px;font-size:.74rem;font-weight:600;color:var(--ink2);text-decoration:none;position:relative}
+  .tabs a span.ic{font-size:1.4rem;line-height:1}
+  .tabs a[aria-current=page]{color:var(--brand)}
+  .tabs .badge{position:absolute;top:4px;left:calc(50% + 8px);font-size:.68rem;min-width:18px}
+  .content{padding:1rem 1rem 6.5rem}
+  h2{font-size:1.45rem}
+  .head{margin-bottom:1rem}
+  .stats,#season-effects{display:none}
+  .filt label,.filt select{display:none}
+  .filt input{max-width:none!important;width:100%}
+  .res{flex-direction:column;align-items:flex-start;gap:.5rem;padding:1rem}
+  .btn{min-height:46px}.btn.sm{min-height:42px}
+  #pwa-bar{bottom:calc(env(safe-area-inset-bottom) + 76px)}
+  #toast{bottom:84px}
+  #tb .scroll{overflow:visible}
+  #tb thead{display:none}
+  #tb tr{display:grid;grid-template-columns:1fr auto auto;gap:0 .6rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
+  #tb td{border:0;padding:.1rem 0}
+  #tb td:nth-child(4){grid-column:1/-1;font-size:.82rem}
+  #tb td:nth-child(4):not(:empty)::before{content:"Référence : "}
+  #tb .row{flex-direction:column;align-items:stretch}
+  .sosrow{grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){.sosrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -364,6 +413,8 @@ async function load() {
   RESULTS = rs.docs.map(x => { const r=x.data(); return {id:x.id,titre:r.titre,date:r.date,type:r.type,med:r.med||'',lu:!!r.lu,vals:(r.vals||[]).map(v=>[v.n,v.v,v.u||'',v.ref||''])}; });
   grants = gs.docs.map(x => { const g=x.data(); return {id:x.id,nom:g.nom,scope:SC[g.portee]||'',exp:g.exp.toDate().toISOString().slice(0,10)}; });
   log = jl.docs.map(x => { const q=x.data(); return {t:q.t?q.t.toDate().toLocaleString('fr-FR'):now(),a:q.a}; });
+  try { const [rv,ug] = await Promise.all([p.collection('rendezvous').get(), p.collection('urgence').doc('fiche').get()]);
+    RDVS = rv.docs.map(x => ({id:x.id,...x.data()})); if (ug.exists) URG = {...URG,...ug.data()}; } catch(e) { RDVS = []; }
 }
 async function seed() {
   try { const b=db.batch(), c=db.doc('patients/'+UID).collection('resultats');
@@ -389,19 +440,20 @@ function logout(msg) {
 }
 
 /* ---------- Application ---------- */
-const NAV = [['resultats','Mes résultats'],['suivi','Mon suivi'],['acces','Qui a accès ?'],['journal','Journal d’accès'],['donnees','Mes données (RGPD)'],['compte','Mon compte'],['securite','Sécurité et responsabilités']];
+const NAV = [['resultats','Mes résultats'],['rendezvous','Rendez-vous'],['urgence','Fiche d’urgence'],['suivi','Mon suivi'],['acces','Qui a accès ?'],['journal','Journal d’accès'],['donnees','Mes données (RGPD)'],['compte','Mon compte'],['securite','Sécurité et responsabilités']];
 function shell(page, html) {
-  main().innerHTML = `<div class="shell"><nav class="side" aria-label="Navigation principale"><div class="logo"><i>+</i>Carnet Santé</div>
+  main().innerHTML = `<div class="shell"><header class="mtop"><div class="logo"><i>+</i>Carnet Santé</div><a class="sos" href="#urgence">🆘 Urgence</a></header><nav class="side" aria-label="Navigation principale"><div class="logo"><i>+</i>Carnet Santé</div>
  ${NAV.map(([k,l])=>`<a href="#${k}" ${k===page?'aria-current="page"':''}>${l}${k==='resultats'&&unread()?` <span class="badge" aria-label="${unread()} non lus">${unread()}</span>`:''}</a>`).join('')}
  <div class="who"><b>${esc(USER.nom)}</b><div class="timer" id="timer"></div><button class="btn ghost sm" id="out" style="color:#fff;border-color:var(--accent)">Se déconnecter</button></div></nav>
- <div class="content">${html}</div></div>`;
+ <div class="content">${html}</div>
+ <nav class="tabs" aria-label="Menu mobile">${[['resultats','📋','Résultats'],['rendezvous','📅','RDV'],['urgence','🆘','Urgence'],['plus','☰','Plus']].map(([k,i,l])=>`<a href="#${k}" ${k===(['resultats','rendezvous','urgence'].includes(page)?page:'plus')?'aria-current="page"':''}><span class="ic" aria-hidden="true">${i}</span>${l}${k==='resultats'&&unread()?`<span class="badge" aria-label="${unread()} non lus">${unread()}</span>`:''}</a>`).join('')}</nav></div>`;
   $('#out').onclick = () => logout('Vous êtes déconnecté.');
 }
 // first=true : navigation réelle (journalisée) ; false : simple ré-affichage
 function route(first) {
   if (!S.authed) { login(); return; }
   const [p,id] = (location.hash.slice(1)||'resultats').split('/');
-  const pages = {resultats:()=>id?detail(id,first):liste(),acces,journal,donnees,securite,suivi,compte};
+  const pages = {resultats:()=>id?detail(id,first):liste(),acces,journal,donnees,securite,suivi,compte,rendezvous,urgence,plus};
   (pages[p]||liste)();
   if (first) $('#main').focus({preventScroll:true});
 }
@@ -412,7 +464,7 @@ function liste() {
   shell('resultats',`<header class="head"><h2>Bonjour, ${esc(USER.nom.split(' ')[0])}</h2><p class="muted">${unread()?`Vous avez <b>${unread()} nouveau${unread()>1?'x':''} résultat${unread()>1?'s':''}</b>. `:''}Seuls vous et les personnes autorisées pouvez les consulter.</p></header>
  <div class="stats"><div class="stat"><b>${RESULTS.length}</b><span class="small muted">résultats</span></div><div class="stat"><b>${unread()}</b><span class="small muted">non lus</span></div><div class="stat"><b>${RESULTS.filter(abnormal).length}</b><span class="small muted">à discuter avec votre médecin</span></div><div class="stat"><b>${grants.length}</b><span class="small muted">personnes autorisées</span></div></div>
  ${unread()?'<p style="margin-bottom:1rem"><button class="btn ghost sm" id="allread">Tout marquer comme lu</button></p>':''}
- <div class="row" style="margin-bottom:1rem"><label for="q" class="small" style="margin:0">Rechercher</label><input id="q" type="text" placeholder="Analyse, médecin, date…" value="${esc(S.q||'')}" style="max-width:260px">
+ <div class="row filt" style="margin-bottom:1rem"><label for="q" class="small" style="margin:0">Rechercher</label><input id="q" type="text" placeholder="Analyse, médecin, date…" value="${esc(S.q||'')}" style="max-width:260px">
  <label for="ft" class="small" style="margin:0">Type</label><select id="ft" style="max-width:180px">${types.map(t=>`<option ${t===(S.f||'Tous')?'selected':''}>${esc(t)}</option>`).join('')}</select>
  <label for="so" class="small" style="margin:0">Tri</label><select id="so" style="max-width:180px"><option value="d">Plus récents</option><option value="a" ${S.so==='a'?'selected':''}>Plus anciens</option><option value="n" ${S.so==='n'?'selected':''}>Non lus d’abord</option></select></div><div id="lst"></div>`);
   const draw = () => {
@@ -561,6 +613,99 @@ function compte() {
   document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s=sess.find(x=>String(x.id)===b.dataset.s); sess=sess.filter(x=>x!==s); audit('Appareil déconnecté : '+s.n); toast('Appareil déconnecté.'); compte(); });
 }
 
+
+/* ---------- Rendez-vous ---------- */
+const addD = n => new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+let RDVS = [
+ {id:'d1',titre:'Consultation de suivi',med:'Dr Lefèvre',date:addD(9),heure:'09:30',lieu:'Cabinet médical, 12 rue de la Santé',note:'Apporter la carte Vitale et le dernier bilan.'},
+ {id:'d2',titre:'Contrôle cardiologie',med:'Dr Benali',date:addD(40),heure:'14:15',lieu:'',note:''},
+ {id:'d3',titre:'Prise de sang',med:'Laboratoire Bio-Paris',date:addD(-20),heure:'08:00',lieu:'',note:'À jeun'}];
+const dd = r => new Date(r.date+'T12:00');
+const rdvDate = r => new Date(r.date+'T'+(r.heure||'00:00'));
+function dlText(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text],{type}));
+  const a = document.createElement('a'); a.href=url; a.download=name; a.style.display='none'; document.body.appendChild(a);
+  try { a.click(); } catch(e) { window.open(url,'_blank'); }
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 10000);
+}
+function ics(r) {
+  const p = n => String(n).padStart(2,'0'), t = s => String(s||'').replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const s = rdvDate(r), e = new Date(s.getTime()+36e5), f = d => d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+p(d.getHours())+p(d.getMinutes())+'00';
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Carnet Sante//FR','BEGIN:VEVENT','UID:'+r.id+'@carnet-sante',
+    'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+f(s),'DTEND:'+f(e),
+    'SUMMARY:'+t(r.titre+(r.med?' - '+r.med:'')),'LOCATION:'+t(r.lieu),'DESCRIPTION:'+t(r.note),
+    'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Rendez-vous','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function rendezvous() {
+  const t0 = new Date(); t0.setHours(0,0,0,0);
+  const all = RDVS.slice().sort((a,b) => rdvDate(a)-rdvDate(b));
+  const next = all.filter(r => rdvDate(r)>=t0), past = all.filter(r => rdvDate(r)<t0).reverse();
+  const card = (r, old) => `<div class="card rdv ${old?'old':''}"><div class="rdv-d"><b>${dd(r).getDate()}</b><span>${dd(r).toLocaleDateString('fr-FR',{month:'short'})}</span></div>
+   <div class="rdv-i"><b>${esc(r.titre)}</b> ${r.date===addD(0)?'<span class="tag new">Aujourd’hui</span>':''}<br>
+   <span class="small muted">${dd(r).toLocaleDateString('fr-FR',{weekday:'long'})}${r.heure?' · '+esc(r.heure.replace(':','h')):''}${r.med?' · '+esc(r.med):''}</span>
+   ${r.lieu?`<br><a class="small" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.lieu)}" target="_blank" rel="noopener noreferrer">📍 ${esc(r.lieu)}</a>`:''}
+   ${r.note?`<br><span class="small">${esc(r.note)}</span>`:''}
+   <div class="rdv-a">${old?'':`<button class="btn ghost sm" data-ics="${esc(r.id)}">📅 Agenda</button>`}<button class="btn ghost sm" data-del="${esc(r.id)}">Supprimer</button></div></div></div>`;
+  shell('rendezvous',`<header class="head"><h2>Mes rendez-vous</h2></header>
+  ${next.length ? next.map(r=>card(r,false)).join('') : '<div class="card muted">Aucun rendez-vous à venir.</div>'}
+  <details id="nrv" ${next.length?'':'open'}><summary>＋ Ajouter un rendez-vous</summary>
+   <form id="rf" novalidate><label for="rt">Motif</label><input id="rt" type="text" maxlength="60" placeholder="Consultation, prise de sang…">
+   <label for="rm">Médecin ou lieu de soin</label><input id="rm" type="text" maxlength="60" placeholder="Dr Durand">
+   <div class="grid2"><div><label for="rd">Date</label><input id="rd" type="date"></div><div><label for="rh">Heure</label><input id="rh" type="time"></div></div>
+   <label for="rl">Adresse (facultatif)</label><input id="rl" type="text" maxlength="100">
+   <label for="rn">Note (facultatif)</label><textarea id="rn" maxlength="200" rows="2"></textarea>
+   <p class="err" id="e" role="alert"></p><button class="btn" style="width:100%">Enregistrer</button></form></details>
+  ${past.length ? `<details><summary>Rendez-vous passés (${past.length})</summary>${past.map(r=>card(r,true)).join('')}</details>` : ''}`);
+  document.querySelectorAll('[data-ics]').forEach(b => b.onclick = () => { const r=RDVS.find(x=>String(x.id)===b.dataset.ics); dlText('rendez-vous.ics', ics(r), 'text/calendar'); toast('Ouvrez le fichier pour l’ajouter à votre agenda.'); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const r=RDVS.find(x=>String(x.id)===b.dataset.del); if (!r) return;
+    RDVS = RDVS.filter(x => x!==r); if (FB) db.doc('patients/'+UID+'/rendezvous/'+r.id).delete().catch(()=>{});
+    audit('Rendez-vous supprimé : '+r.titre); toast('Rendez-vous supprimé.'); rendezvous(); });
+  $('#rf').onsubmit = e => { e.preventDefault();
+    const r = {titre:$('#rt').value.trim(), med:$('#rm').value.trim(), date:$('#rd').value, heure:$('#rh').value, lieu:$('#rl').value.trim(), note:$('#rn').value.trim()};
+    if (r.titre.length<3) { $('#e').textContent='Indiquez le motif du rendez-vous.'; return; }
+    if (!r.date) { $('#e').textContent='Choisissez une date.'; return; }
+    r.id = FB ? db.collection('patients/'+UID+'/rendezvous').doc().id : 'r'+Date.now();
+    RDVS.push(r);
+    if (FB) { const {id,...d}=r; db.doc('patients/'+UID+'/rendezvous/'+id).set(d).catch(()=>toast('Enregistrement impossible.')); }
+    audit('Rendez-vous ajouté : '+r.titre); toast('Rendez-vous enregistré.'); rendezvous(); };
+}
+
+/* ---------- Fiche d'urgence ---------- */
+let URG = {groupe:'',allergies:'',traitements:'',maladies:'',contactNom:'',contactTel:'',medecin:'',medTel:'',notes:''};
+const telh = s => String(s||'').replace(/[^\d+]/g,'');
+function urgence() {
+  const empty = !Object.values(URG).some(Boolean), edit = S.ue || empty;
+  const row = (l,v) => v ? `<dt>${l}</dt><dd>${esc(v)}</dd>` : '';
+  const G = ['','A+','A−','B+','B−','AB+','AB−','O+','O−','Inconnu'];
+  const view = `<div class="card fiche"><h3 style="margin-bottom:.8rem">${esc(USER.nom)}${USER.naiss?' <span class="small muted">· né(e) le '+esc(USER.naiss)+'</span>':''}</h3><dl>
+    ${row('Groupe sanguin',URG.groupe)}${row('Allergies',URG.allergies)}${row('Traitements en cours',URG.traitements)}${row('Maladies / antécédents',URG.maladies)}
+    ${row('Personne à prévenir',URG.contactNom+(URG.contactTel?' · '+URG.contactTel:''))}${row('Médecin traitant',URG.medecin+(URG.medTel?' · '+URG.medTel:''))}${row('Autres informations',URG.notes)}</dl></div>
+    ${URG.contactTel?`<a class="btn big" href="tel:${telh(URG.contactTel)}">📞 Appeler ${esc(URG.contactNom||'ma personne à prévenir')}</a>`:''}
+    ${URG.medTel?`<a class="btn ghost big" href="tel:${telh(URG.medTel)}">📞 Appeler ${esc(URG.medecin||'mon médecin')}</a>`:''}
+    <div class="row noprint" style="margin-top:1rem"><button class="btn ghost" id="ue">Modifier</button><button class="btn ghost" id="up">Imprimer</button></div>`;
+  const ta = (id,l,v,ph) => `<label for="${id}">${l}</label><textarea id="${id}" rows="2" maxlength="300" placeholder="${ph}">${esc(v)}</textarea>`;
+  const inp = (id,l,v,ty) => `<label for="${id}">${l}</label><input id="${id}" type="${ty||'text'}" maxlength="80" value="${esc(v)}" ${ty==='tel'?'autocomplete="tel" inputmode="tel"':''}>`;
+  const form = `<form id="uf" novalidate class="card"><label for="ug" style="margin-top:0">Groupe sanguin</label><select id="ug">${G.map(g=>`<option value="${g}" ${g===URG.groupe?'selected':''}>${g||'Non renseigné'}</option>`).join('')}</select>
+    ${ta('ua','Allergies',URG.allergies,'Pénicilline, arachides…')}${ta('ut','Traitements en cours',URG.traitements,'Nom et dose')}${ta('um','Maladies / antécédents',URG.maladies,'Diabète, asthme…')}
+    ${inp('un','Personne à prévenir (nom)',URG.contactNom)}${inp('uc','Son téléphone',URG.contactTel,'tel')}${inp('ud','Médecin traitant',URG.medecin)}${inp('ue2','Téléphone du médecin',URG.medTel,'tel')}
+    ${ta('uo','Autres informations',URG.notes,'Pacemaker, directives, etc.')}<button class="btn" style="width:100%;margin-top:1rem">Enregistrer</button></form>`;
+  shell('urgence',`<header class="head noprint"><h2>Fiche d’urgence</h2><p class="muted">Les informations vitales à montrer aux secours.</p></header>
+   <div class="sosrow noprint"><a class="btn danger big" href="tel:15">📞 15 · SAMU</a><a class="btn danger big" href="tel:112">📞 112 · Urgence</a></div>${edit?form:view}`);
+  if (edit) $('#uf').onsubmit = e => { e.preventDefault();
+    URG = {groupe:$('#ug').value,allergies:$('#ua').value.trim(),traitements:$('#ut').value.trim(),maladies:$('#um').value.trim(),contactNom:$('#un').value.trim(),contactTel:$('#uc').value.trim(),medecin:$('#ud').value.trim(),medTel:$('#ue2').value.trim(),notes:$('#uo').value.trim()};
+    if (FB) db.doc('patients/'+UID+'/urgence/fiche').set(URG).catch(()=>toast('Enregistrement impossible.'));
+    S.ue = false; audit('Fiche d’urgence modifiée'); toast('Fiche enregistrée.'); urgence(); };
+  else { $('#ue').onclick = () => { S.ue = true; urgence(); }; $('#up').onclick = () => { audit('Impression : fiche d’urgence'); window.print(); }; }
+}
+
+/* ---------- Menu « Plus » (mobile) ---------- */
+function plus() {
+  const more = NAV.filter(([k]) => !['resultats','rendezvous','urgence'].includes(k));
+  shell('plus',`<header class="head"><h2>Plus</h2></header>
+   ${more.map(([k,l]) => `<a class="card row menu" href="#${k}"><b>${l}</b><span aria-hidden="true">›</span></a>`).join('')}
+   <button class="btn ghost" id="out2" style="width:100%;margin-top:.5rem">Se déconnecter</button>`);
+  $('#out2').onclick = () => logout('Vous êtes déconnecté.');
+}
 
 /* ---------- PWA : installation, mises à jour, hors connexion ---------- */
 (function(){

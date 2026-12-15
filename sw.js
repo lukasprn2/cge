@@ -1,5 +1,5 @@
 /* Service worker – Carnet Santé. Met en cache uniquement la coquille de l'app (jamais de données de santé). */
-const V = 'cs-v1';
+const V = 'cs-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
   'printemp.jpg', 'ete.jpg', 'automne.jpg', 'hiver.jpg'];
